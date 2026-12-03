@@ -27,13 +27,18 @@ export type CommentSubmission = {
 export type BlogPost = {
   title: string;
   slug: string;
-  feature_image: string;
+  feature_image?: string;
   og_image?: string;
-  date: Date;
-  custom_excerpt: string;
-  featured: string | number;
-  type: "post" | "page";
-  indexable: boolean;
-  status: "published" | "draft";
-  visibility: "public" | "private";
+  date: Date | string;
+  custom_excerpt?: string;
+  featured?: string | number;
+  type?: "post" | "page";
+  indexable?: boolean;
+  status?: "published" | "draft";
+  visibility?: "public" | "private";
+  body?: {
+    type?: string;
+    value?: unknown[];
+    children?: unknown[];
+  };
 };

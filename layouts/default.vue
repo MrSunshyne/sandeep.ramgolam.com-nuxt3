@@ -4,7 +4,7 @@
   >
     <!-- <SiteMenu /> -->
     <SiteNavBottom :sticky="false" />
-    <div class="flex-1 pt-8 md:pt-12">
+    <div class="flex-1 pt-8 md:pt-10">
       <!-- <NuxtLayout > -->
       <slot />
       <!-- </NuxtLayout> -->
