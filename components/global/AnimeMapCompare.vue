@@ -139,7 +139,7 @@ function onKeyDown(e: KeyboardEvent) {
       <img
         class="anime-compare-img"
         :src="activeScene.before"
-        :alt="`${activeScene.title} — 3D semantic whitebox render`"
+        :alt="`${activeScene.title}: 3D semantic whitebox render`"
         width="1024"
         height="1024"
         draggable="false"
@@ -147,7 +147,7 @@ function onKeyDown(e: KeyboardEvent) {
       <img
         class="anime-compare-img anime-compare-after"
         :src="activeScene.after"
-        :alt="`${activeScene.title} — hand-inked anime LoRA output`"
+        :alt="`${activeScene.title}: hand-inked anime LoRA output`"
         width="1024"
         height="1024"
         draggable="false"
@@ -162,7 +162,7 @@ function onKeyDown(e: KeyboardEvent) {
     </div>
 
     <figcaption class="anime-compare-caption">
-      <strong>{{ activeScene.title }}</strong> — {{ activeScene.caption }}
+      <strong>{{ activeScene.title }}:</strong> {{ activeScene.caption }}
       <span class="anime-compare-hint">Drag slider or use ← / → keys</span>
     </figcaption>
   </figure>
