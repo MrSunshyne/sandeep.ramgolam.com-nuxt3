@@ -3,20 +3,17 @@
 @plugin "@tailwindcss/typography";
 
 :root {
-  /* Navigation dock dimensions */
-  /* Height of the pill itself: the nav links' line box plus the inner padding. */
-  --dock-height: 64px;
-  /* Room under the pill for the hand-drawn outline, which overhangs it by
-     12px, plus a little air so it does not sit flush on the fold. */
+  /* Navigation bar dimensions */
+  /* Height of the framed nav bar itself. */
+  --dock-height: 56px;
+  /* Breathing room above/below the unstuck bar at the bottom of the homepage fold. */
   --dock-padding: 20px;
-  --dock-padding-top: 24px;
-  /* The dock rests at the size it collapses to once stuck; only its hand-drawn
-     outline morphs on the way up. */
+  --dock-padding-top: 20px;
   --dock-scale: 1;
-  /* Total height when unstuck (scaled) - includes top padding */
+  /* Total height when unstuck on the homepage - keeps hero + nav within 100dvh */
   --dock-height-unstuck: calc((var(--dock-height) + var(--dock-padding-top) + var(--dock-padding)) * var(--dock-scale));
-  /* Total height when stuck (not scaled) */
-  --dock-height-stuck: calc(var(--dock-height) + var(--dock-padding-top) + var(--dock-padding));
+  /* Total height when stuck at top */
+  --dock-height-stuck: calc(var(--dock-height) + 12px);
 }
 
 /* While a modal dialog is open, drop the dock out of view-transition
@@ -139,6 +136,333 @@ body:has(dialog:modal) .site-nav-bottom {
     font-size: 1.125rem;
     line-height: 1.625rem;
   }
+}
+
+/* Blog article body typography (.blog-prose): harmonizes Nuxt Content / Nuxt UI
+   prose components across light, dark, and sepia themes without colliding with
+   @tailwindcss/typography defaults. Interactive embeds (.not-prose, .baseline-wrapper)
+   are excluded so their own styles stay untouched. */
+.blog-prose {
+  --bp-ink: #1f2937;
+  --bp-ink-strong: #111827;
+  --bp-ink-muted: #6b7280;
+  --bp-link: #1d4ed8;
+  --bp-link-hover: #1e40af;
+  --bp-link-underline: rgb(37 99 235 / 0.32);
+  --bp-code-bg: #f3f4f6;
+  --bp-code-border: rgb(209 213 219 / 0.8);
+  --bp-code-ink: #111827;
+  --bp-pre-bg: #1e293b;
+  --bp-pre-border: rgb(15 23 42 / 0.18);
+  --bp-pre-ink: #e2e8f0;
+  --bp-surface-subtle: #f9fafb;
+  --bp-border: rgb(17 24 39 / 0.1);
+  --bp-quote-bar: rgb(156 163 175 / 0.65);
+  --bp-hr: rgb(156 163 175 / 0.55);
+
+  color: var(--bp-ink);
+  font-size: 1.0625rem;
+  line-height: 1.78;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 640px) {
+  .blog-prose {
+    font-size: 1.125rem;
+  }
+}
+
+html.dark .blog-prose {
+  --bp-ink: #cbd5e1;
+  --bp-ink-strong: #f8fafc;
+  --bp-ink-muted: #94a3b8;
+  --bp-link: #7dd3fc;
+  --bp-link-hover: #bae6fd;
+  --bp-link-underline: rgb(125 211 252 / 0.38);
+  --bp-code-bg: rgb(15 23 42 / 0.65);
+  --bp-code-border: rgb(148 163 184 / 0.2);
+  --bp-code-ink: #e2e8f0;
+  --bp-pre-bg: #0f172a;
+  --bp-pre-border: rgb(148 163 184 / 0.16);
+  --bp-pre-ink: #e2e8f0;
+  --bp-surface-subtle: rgb(15 23 42 / 0.5);
+  --bp-border: rgb(148 163 184 / 0.18);
+  --bp-quote-bar: rgb(148 163 184 / 0.45);
+  --bp-hr: rgb(148 163 184 / 0.35);
+}
+
+html.sepia .blog-prose {
+  --bp-ink: #433422;
+  --bp-ink-strong: #2c2013;
+  --bp-ink-muted: #756045;
+  --bp-link: #8b4513;
+  --bp-link-hover: #5c2d0c;
+  --bp-link-underline: rgb(139 69 19 / 0.38);
+  --bp-code-bg: #e6dac0;
+  --bp-code-border: rgb(125 103 73 / 0.28);
+  --bp-code-ink: #2c2013;
+  --bp-pre-bg: #2a2118;
+  --bp-pre-border: rgb(67 52 34 / 0.35);
+  --bp-pre-ink: #f1e7d0;
+  --bp-surface-subtle: #e8dec6;
+  --bp-border: rgb(92 73 50 / 0.2);
+  --bp-quote-bar: rgb(125 103 73 / 0.55);
+  --bp-hr: rgb(92 73 50 / 0.45);
+}
+
+.blog-prose > div > :first-child {
+  margin-top: 0;
+}
+
+.blog-prose :is(p):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-block: 1.3em;
+  line-height: 1.78;
+  text-wrap: pretty;
+}
+
+.blog-prose :is(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  color: var(--bp-ink-strong);
+  text-wrap: balance;
+}
+
+.blog-prose :is(h2):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  font-size: 1.4375rem;
+  line-height: 1.28;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin-top: 2.35em;
+  margin-bottom: 0.7em;
+}
+
+.blog-prose :is(h3):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-top: 1.9em;
+  margin-bottom: 0.55em;
+}
+
+.blog-prose :is(h4):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  font-weight: 700;
+  margin-top: 1.5em;
+  margin-bottom: 0.45em;
+}
+
+.blog-prose :is(h2 + h3):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-top: 1em;
+}
+
+@media (min-width: 640px) {
+  .blog-prose :is(h2):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+    font-size: 1.6875rem;
+    line-height: 1.24;
+  }
+
+  .blog-prose :is(h3):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+    font-size: 1.3125rem;
+    line-height: 1.32;
+  }
+
+  .blog-prose :is(h4):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+    font-size: 1.125rem;
+  }
+}
+
+.blog-prose :is(h1 a, h2 a, h3 a, h4 a):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  border-bottom: none;
+}
+
+.blog-prose :is(p a, li a, td a, blockquote a):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  color: var(--bp-link);
+  font-weight: 500;
+  border-bottom: none;
+  text-decoration-line: underline;
+  text-decoration-color: var(--bp-link-underline);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+
+.blog-prose :is(p a, li a, td a, blockquote a):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)):hover {
+  color: var(--bp-link-hover);
+  text-decoration-color: currentColor;
+}
+
+.blog-prose :is(strong):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  color: var(--bp-ink-strong);
+  font-weight: 650;
+}
+
+.blog-prose :is(code):not(:where(pre code, .not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  display: inline;
+  font-size: 0.84em;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 0.14em 0.4em;
+  border-radius: 0.375rem;
+  background-color: var(--bp-code-bg);
+  border: 1px solid var(--bp-code-border);
+  color: var(--bp-code-ink);
+  overflow-wrap: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.blog-prose :is(code):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *))::before,
+.blog-prose :is(code):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *))::after {
+  content: none;
+}
+
+.blog-prose :is(h2 code, h3 code):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.blog-prose :is(div:has(> pre)):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-block: 1.75em;
+}
+
+.blog-prose :is(pre):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  background-color: var(--bp-pre-bg);
+  border: 1px solid var(--bp-pre-border);
+  color: var(--bp-pre-ink);
+  border-radius: 0.75rem;
+  padding: 1.15rem 1.35rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.blog-prose :is(div:has(> pre) button):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  color: rgb(226 232 240 / 0.8);
+  background-color: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.16);
+}
+
+.blog-prose :is(div:has(> pre) button):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)):hover {
+  color: #ffffff;
+  background-color: rgb(255 255 255 / 0.16);
+}
+
+.blog-prose :is(pre code):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.blog-prose :is(ul, ol):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-block: 1.25em;
+  padding-inline-start: 1.45em;
+}
+
+.blog-prose :is(li):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-block: 0.5em;
+  padding-inline-start: 0.3em;
+  line-height: 1.75;
+}
+
+.blog-prose :is(li):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *))::marker {
+  color: var(--bp-ink-muted);
+}
+
+.blog-prose :is(li > p):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-block: 0.45em;
+}
+
+.blog-prose :is(div:has(> table)):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-block: 1.75em;
+  border: 1px solid var(--bp-border);
+  border-radius: 0.75rem;
+  overflow-x: auto;
+}
+
+.blog-prose :is(table):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.blog-prose :is(thead th):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  background-color: var(--bp-surface-subtle);
+  color: var(--bp-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--bp-border);
+}
+
+.blog-prose :is(tbody td):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  padding: 0.75rem 1rem;
+  color: var(--bp-ink);
+  border: 0;
+  border-bottom: 1px solid var(--bp-border);
+}
+
+.blog-prose :is(tbody tr:last-child td):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  border-bottom: 0;
+}
+
+.blog-prose :is(blockquote):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-block: 1.75em;
+  padding: 0.2rem 0 0.2rem 1.25rem;
+  border-inline-start: 3px solid var(--bp-quote-bar);
+  color: var(--bp-ink-muted);
+  font-style: italic;
+  font-size: 1.03em;
+  line-height: 1.72;
+}
+
+.blog-prose :is(blockquote p:first-child):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-top: 0;
+}
+
+.blog-prose :is(blockquote p:last-child):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-bottom: 0;
+}
+
+.blog-prose :is(p:has(> img:only-child)):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-block: 2em;
+}
+
+.blog-prose :is(img):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  display: block;
+  border-radius: 0.75rem;
+  border: 1px solid var(--bp-border);
+  margin-block: 2em;
+}
+
+.blog-prose :is(p:has(> img:only-child) > img):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  margin-block: 0;
+}
+
+.blog-prose :is(hr):not(:where(.not-prose, .not-prose *, .baseline-wrapper, .baseline-wrapper *)) {
+  border: 0;
+  height: 10px;
+  margin-block: 2.5em;
+  background-color: var(--bp-hr);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='200' height='10' viewBox='0 0 200 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 6 C35 3 65 8 100 5 C135 2 165 7 198 5' stroke='black' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg width='200' height='10' viewBox='0 0 200 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 6 C35 3 65 8 100 5 C135 2 165 7 198 5' stroke='black' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: auto 10px;
+  mask-size: auto 10px;
 }
 
 /* Hand-drawn underline styles */
