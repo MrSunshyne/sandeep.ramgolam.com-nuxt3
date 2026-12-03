@@ -28,6 +28,7 @@ export type BlogPost = {
   title: string;
   slug: string;
   feature_image: string;
+  og_image?: string;
   date: Date;
   custom_excerpt: string;
   featured: string | number;

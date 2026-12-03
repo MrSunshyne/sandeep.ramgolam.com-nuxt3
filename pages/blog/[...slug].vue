@@ -8,6 +8,12 @@ const { data: post } = await useAsyncData("blogpost" + slug, () =>
   queryCollection<BlogPost>("blog").where("slug", "=", slug).first(),
 );
 
+const customOgImageUrl = post.value?.og_image
+  ? post.value.og_image.startsWith("http")
+    ? post.value.og_image
+    : `https://sandeep.ramgolam.com${post.value.og_image}`
+  : undefined;
+
 if (post.value) {
   useHead({
     title: post.value?.title ?? "",
@@ -25,9 +31,17 @@ if (post.value) {
         property: "og:description",
         content: post.value?.custom_excerpt,
       },
-      {
-        property: "og:image",
-      },
+      ...(customOgImageUrl
+        ? [
+            { property: "og:image", content: customOgImageUrl },
+            { property: "og:image:width", content: "1200" },
+            { property: "og:image:height", content: "630" },
+            { property: "og:image:alt", content: post.value?.title ?? "" },
+            { name: "twitter:card", content: "summary_large_image" },
+            { name: "twitter:image", content: customOgImageUrl },
+            { name: "twitter:image:alt", content: post.value?.title ?? "" },
+          ]
+        : [{ property: "og:image" }, { name: "twitter:image" }]),
       {
         property: "og:url",
       },
@@ -38,9 +52,6 @@ if (post.value) {
       {
         name: "twitter:description",
         content: post.value?.custom_excerpt,
-      },
-      {
-        name: "twitter:image",
       },
       {
         name: "twitter:url",
@@ -54,11 +65,13 @@ if (post.value) {
 }
 
 // OG Images
-defineOgImage("BlogTemplate", {
-  title: post.value?.title,
-  description: dateFormat(new Date(post.value?.date || "")),
-  customImage: post.value?.feature_image,
-});
+if (!customOgImageUrl) {
+  defineOgImage("BlogTemplate", {
+    title: post.value?.title,
+    description: dateFormat(new Date(post.value?.date || "")),
+    customImage: post.value?.feature_image,
+  });
+}
 
 // Cover Image
 const coverImage = computed(() => {

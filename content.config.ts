@@ -13,6 +13,7 @@ export default defineContentConfig({
         status: z.string().optional(),
         custom_excerpt: z.string().optional(),
         feature_image: z.string().optional(),
+        og_image: z.string().optional(),
         featured: z.number().optional(),
       }),
     }),
