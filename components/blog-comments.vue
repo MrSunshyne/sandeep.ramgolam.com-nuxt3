@@ -13,6 +13,8 @@ const apiBase = config.public.commentsApiUrl;
 // Same key the admin dashboard uses — but localStorage is per-origin, so the
 // token must be set once on this site's origin (see comments-worker/README.md).
 const ADMIN_TOKEN_KEY = "comments_admin_token";
+// Remembered display name for author comments (same key as the admin dashboard).
+const AUTHOR_NAME_KEY = "comments_author_name";
 
 type DisplayComment = PublicComment & { pending?: boolean };
 
@@ -78,6 +80,13 @@ function sortByDate(list: DisplayComment[]): DisplayComment[] {
   return [...list].sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
+function cardClass(comment: DisplayComment): string {
+  if (comment.pending) return "border-dashed border-amber-400/60 opacity-80";
+  if (comment.is_author)
+    return "border-green-500/60 bg-green-50/70 dark:border-green-700 dark:bg-green-950/30";
+  return "border-gray-200 dark:border-gray-800";
+}
+
 async function loadComments() {
   loading.value = true;
   loadFailed.value = false;
@@ -138,6 +147,9 @@ const sectionEl = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
 
 onMounted(() => {
+  isAdmin.value = !!localStorage.getItem(ADMIN_TOKEN_KEY);
+  if (isAdmin.value)
+    authorName.value = localStorage.getItem(AUTHOR_NAME_KEY) ?? "";
   if (!sectionEl.value || !("IntersectionObserver" in window)) {
     loadComments();
     return;
@@ -165,6 +177,8 @@ const submitting = ref(false);
 const submitted = ref(false);
 const submitError = ref("");
 const replyTo = ref<DisplayComment | null>(null);
+// The admin token is in this browser: comments post as the site author.
+const isAdmin = ref(false);
 const bodyEl = ref<HTMLTextAreaElement | null>(null);
 
 function startReply(comment: DisplayComment) {
@@ -178,7 +192,7 @@ const { preload, getToken, reset } = useTurnstile(turnstileEl);
 function onFormInteraction() {
   if (!formStartedAt.value) formStartedAt.value = Date.now();
   // The author path never runs Turnstile — don't load its script for nothing.
-  if (!localStorage.getItem(ADMIN_TOKEN_KEY)) preload();
+  if (!isAdmin.value) preload();
 }
 
 function friendlyError(error: unknown): string {
@@ -197,12 +211,15 @@ function friendlyError(error: unknown): string {
   }
 }
 
-const submittedApproved = ref(false);
+// The author's comments are published immediately, so the form stays open for
+// answering more comments; a visitor's form is replaced by a notice.
+const authorPosted = ref(false);
 
 async function submit() {
   if (submitting.value) return;
   submitting.value = true;
   submitError.value = "";
+  authorPosted.value = false;
   try {
     // The site author's comments are vouched for by the admin token instead
     // of Turnstile, and get published immediately.
@@ -237,10 +254,16 @@ async function submit() {
       created_at: new Date().toISOString(),
       pending: !approved,
     };
-    if (!approved) writeMine([...readMine(), mineComment]);
     comments.value = sortByDate([...comments.value, mineComment]);
-    submittedApproved.value = approved;
-    submitted.value = true;
+    if (approved) {
+      localStorage.setItem(AUTHOR_NAME_KEY, authorName.value.trim());
+      body.value = "";
+      replyTo.value = null;
+      authorPosted.value = true;
+    } else {
+      writeMine([...readMine(), mineComment]);
+      submitted.value = true;
+    }
   } catch (error) {
     reset();
     submitError.value = friendlyError(error);
@@ -283,11 +306,7 @@ async function submit() {
           <li v-for="thread in threads" :key="thread.comment.id">
             <article
               class="rounded-xl border p-4"
-              :class="
-                thread.comment.pending
-                  ? 'border-dashed border-amber-400/60 opacity-80'
-                  : 'border-gray-200 dark:border-gray-800'
-              "
+              :class="cardClass(thread.comment)"
             >
               <div class="flex items-baseline gap-2 mb-1">
                 <span class="font-bold">{{ thread.comment.author_name }}</span>
@@ -330,11 +349,7 @@ async function submit() {
               <li v-for="reply in thread.replies" :key="reply.id">
                 <article
                   class="rounded-xl border p-4"
-                  :class="
-                    reply.pending
-                      ? 'border-dashed border-amber-400/60 opacity-80'
-                      : 'border-gray-200 dark:border-gray-800'
-                  "
+                  :class="cardClass(reply)"
                 >
                   <div class="flex items-baseline gap-2 mb-1">
                     <span class="font-bold">{{ reply.author_name }}</span>
@@ -372,11 +387,7 @@ async function submit() {
           v-if="submitted"
           class="rounded-xl border border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/40 p-4 text-green-800 dark:text-green-300"
         >
-          {{
-            submittedApproved
-              ? "Posted!"
-              : "Thanks! Your comment is awaiting moderation."
-          }}
+          Thanks! Your comment is awaiting moderation.
         </p>
 
         <form
@@ -392,6 +403,12 @@ async function submit() {
             placeholder="Name (optional)"
             class="rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-3 py-2"
           />
+          <p
+            v-if="isAdmin"
+            class="m-0 text-sm text-green-700 dark:text-green-400"
+          >
+            Posting as the author: published immediately with the author badge.
+          </p>
           <p
             v-if="replyTo"
             class="m-0 text-sm text-gray-500 dark:text-gray-400"
@@ -434,15 +451,27 @@ async function submit() {
             {{ submitError }}
           </p>
 
-          <button
-            type="submit"
-            :disabled="submitting || body.trim().length < 2"
-            class="self-start rounded-full border-2 border-gray-900 dark:border-gray-100 px-5 py-2 font-bold transition-colors hover:bg-gray-900 hover:text-white dark:hover:bg-gray-100 dark:hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-current"
-          >
-            {{
-              submitting ? "Posting…" : replyTo ? "Post reply" : "Post comment"
-            }}
-          </button>
+          <div class="flex items-center gap-3">
+            <button
+              type="submit"
+              :disabled="submitting || body.trim().length < 2"
+              class="rounded-full border-2 border-gray-900 dark:border-gray-100 px-5 py-2 font-bold transition-colors hover:bg-gray-900 hover:text-white dark:hover:bg-gray-100 dark:hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-current"
+            >
+              {{
+                submitting
+                  ? "Posting…"
+                  : replyTo
+                    ? "Post reply"
+                    : "Post comment"
+              }}
+            </button>
+            <span
+              v-if="authorPosted"
+              class="text-sm text-green-700 dark:text-green-400"
+            >
+              Posted!
+            </span>
+          </div>
         </form>
       </div>
 
