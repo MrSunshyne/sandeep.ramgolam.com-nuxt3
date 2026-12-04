@@ -80,13 +80,6 @@ function sortByDate(list: DisplayComment[]): DisplayComment[] {
   return [...list].sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
-function cardClass(comment: DisplayComment): string {
-  if (comment.pending) return "border-dashed border-amber-400/60 opacity-80";
-  if (comment.is_author)
-    return "border-green-500/60 bg-green-50/70 dark:border-green-700 dark:bg-green-950/30";
-  return "border-gray-200 dark:border-gray-800";
-}
-
 async function loadComments() {
   loading.value = true;
   loadFailed.value = false;
@@ -141,6 +134,10 @@ const threads = computed<CommentThread[]>(() => {
   ];
 });
 
+const publicCount = computed(
+  () => comments.value.filter((c) => !c.pending).length,
+);
+
 // Fetch lazily — only when the reader actually scrolls near the comments —
 // so plain pageviews never hit the API.
 const sectionEl = ref<HTMLElement | null>(null);
@@ -150,6 +147,7 @@ onMounted(() => {
   isAdmin.value = !!localStorage.getItem(ADMIN_TOKEN_KEY);
   if (isAdmin.value)
     authorName.value = localStorage.getItem(AUTHOR_NAME_KEY) ?? "";
+  if (/Mac|iPhone|iPad/.test(navigator.userAgent)) shortcutKey.value = "⌘";
   if (!sectionEl.value || !("IntersectionObserver" in window)) {
     loadComments();
     return;
@@ -183,8 +181,20 @@ const bodyEl = ref<HTMLTextAreaElement | null>(null);
 
 function startReply(comment: DisplayComment) {
   replyTo.value = comment;
-  bodyEl.value?.focus();
+  bodyEl.value?.scrollIntoView({ block: "center", behavior: "smooth" });
+  bodyEl.value?.focus({ preventScroll: true });
 }
+
+const BODY_MAX = 4000;
+const canSubmit = computed(
+  () => !submitting.value && body.value.trim().length >= 2,
+);
+
+// Cmd/Ctrl+Enter posts from the textarea.
+function submitFromKeyboard() {
+  if (canSubmit.value) submit();
+}
+const shortcutKey = ref("Ctrl");
 
 const turnstileEl = ref<HTMLElement | null>(null);
 const { preload, getToken, reset } = useTurnstile(turnstileEl);
@@ -274,189 +284,301 @@ async function submit() {
 </script>
 
 <template>
-  <section ref="sectionEl" class="mt-16 mb-24">
-    <h2 class="text-2xl font-bold mb-6">Comments</h2>
+  <section
+    ref="sectionEl"
+    class="comments-section mt-6 mb-24"
+    aria-labelledby="comments-heading"
+  >
+    <div class="comments-divider mb-10" aria-hidden="true">
+      <svg
+        class="w-full h-3 block"
+        viewBox="0 0 800 12"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        <path
+          d="M2 7 Q95 3.5 190 6.5 T380 5.5 Q485 8 590 5 T798 6.5"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
+    </div>
 
-    <ClientOnly>
-      <div v-if="loading" class="comments-skeleton" aria-hidden="true">
-        Loading comments…
+    <header class="mb-8">
+      <h2
+        id="comments-heading"
+        class="comments-title flex items-baseline gap-3 m-0 text-2xl sm:text-[1.75rem] font-black tracking-tight"
+      >
+        Comments
+        <span
+          v-if="!loading && publicCount"
+          class="comments-count text-lg font-semibold tabular-nums"
+        >
+          {{ publicCount }}
+        </span>
+      </h2>
+      <p class="comments-subtitle mt-1.5 mb-0 text-sm">
+        Thoughts, corrections and questions welcome. Comments appear once
+        approved.
+      </p>
+    </header>
+
+    <div v-if="loading" class="flex flex-col gap-6" aria-hidden="true">
+      <div v-for="n in 2" :key="n" class="skeleton-row flex gap-4">
+        <div class="skeleton-block w-10 h-10 rounded-full shrink-0" />
+        <div
+          class="skeleton-block flex-1 h-20 rounded-2xl rounded-tl-[0.375rem]"
+        />
       </div>
+    </div>
 
-      <div v-else-if="loadFailed" class="text-gray-500 dark:text-gray-400">
-        <p>
-          Couldn't load comments.
-          <button
-            class="underline font-medium"
-            type="button"
-            @click="loadComments"
+    <div
+      v-else-if="loadFailed"
+      class="status-card flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm"
+    >
+      <Icon name="solar:cloud-cross-linear" class="w-5 h-5 shrink-0" />
+      <span class="flex-1">Couldn't load comments.</span>
+      <button
+        class="font-semibold underline underline-offset-4"
+        type="button"
+        @click="loadComments"
+      >
+        Try again
+      </button>
+    </div>
+
+    <div
+      v-else-if="comments.length === 0"
+      class="empty-state flex flex-col items-center text-center py-6"
+    >
+      <div class="empty-icon relative w-14 h-14 grid place-items-center mb-3">
+        <Icon name="solar:chat-round-dots-linear" class="w-7 h-7" />
+        <svg
+          class="absolute inset-0 w-full h-full"
+          viewBox="0 0 44 44"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M22 3 C31 2.5 40 9 41 20 C42 32 33 41.5 21 41 C10 40.5 2.5 32 3 21 C3.5 10 12 3.5 22 3 Z"
+            stroke="currentColor"
+            stroke-width="1.25"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <p class="comments-title m-0 font-semibold">No comments yet</p>
+      <p class="comments-subtitle m-0 mt-0.5 text-sm">
+        Start the conversation below.
+      </p>
+    </div>
+
+    <ol v-else class="list-none m-0 p-0 flex flex-col gap-7">
+      <li v-for="thread in threads" :key="thread.comment.id">
+        <BlogCommentItem
+          :comment="thread.comment"
+          :can-reply="!thread.comment.pending && !submitted"
+          @reply="startReply"
+        />
+
+        <div
+          v-if="thread.replies.length"
+          class="thread-replies relative mt-4 ml-5 pl-5 sm:pl-7"
+        >
+          <svg
+            class="thread-line absolute left-0 top-0 h-full w-3 -translate-x-1/2"
+            viewBox="0 0 12 200"
+            preserveAspectRatio="none"
+            fill="none"
+            aria-hidden="true"
           >
-            Retry
-          </button>
+            <path
+              d="M6 0 Q3 50 6 100 T6 196"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          <ol class="list-none m-0 p-0 flex flex-col gap-4">
+            <li v-for="reply in thread.replies" :key="reply.id">
+              <BlogCommentItem :comment="reply" compact />
+            </li>
+          </ol>
+        </div>
+      </li>
+    </ol>
+
+    <div
+      v-if="submitted"
+      class="success-card mt-10 flex items-start gap-3 rounded-2xl border px-5 py-4"
+      role="status"
+    >
+      <Icon name="solar:check-circle-linear" class="w-6 h-6 shrink-0 mt-0.5" />
+      <div>
+        <p class="m-0 font-semibold">Thanks for your comment!</p>
+        <p class="m-0 mt-0.5 text-sm opacity-85">
+          It's waiting for approval and will show up here for everyone soon.
         </p>
       </div>
+    </div>
 
-      <template v-else>
-        <p
-          v-if="comments.length === 0"
-          class="text-gray-500 dark:text-gray-400"
+    <form
+      v-else
+      class="composer relative mt-10 rounded-2xl p-4 sm:p-6"
+      @focusin="onFormInteraction"
+      @submit.prevent="submit"
+    >
+      <svg
+        class="composer-sketch pointer-events-none absolute -inset-[2px] w-[calc(100%+4px)] h-[calc(100%+4px)]"
+        viewBox="0 0 800 400"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M18 5 Q8 4 5 11 Q2 18 4 32 L4 90 Q2 175 5 260 T4 372 Q3 390 11 394 Q19 398 36 396 L150 397 Q310 394 470 397 T768 395 Q788 396 793 389 Q798 382 796 365 L797 270 Q794 185 797 105 T795 26 Q797 11 789 6 Q781 2 764 4 L640 5 Q480 2 320 5 T40 4 Q25 4 18 5 Z"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
+
+      <div class="relative flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="comments-title m-0 text-lg font-bold">
+            {{ replyTo ? "Write a reply" : "Join the conversation" }}
+          </p>
+          <span
+            v-if="isAdmin"
+            class="author-mode inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+          >
+            <Icon name="solar:pen-2-linear" class="w-3.5 h-3.5" />
+            Posting as the author · published instantly
+          </span>
+        </div>
+
+        <div
+          v-if="replyTo"
+          class="reply-context flex items-start gap-3 rounded-[0.75rem] border-l-[3px] px-3 py-2 text-sm"
         >
-          It's quiet in here. Say hi 👋
-        </p>
-        <ul v-else class="flex flex-col gap-4 list-none p-0">
-          <li v-for="thread in threads" :key="thread.comment.id">
-            <article
-              class="rounded-xl border p-4"
-              :class="cardClass(thread.comment)"
+          <Icon name="solar:reply-linear" class="w-4 h-4 mt-0.5 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p class="m-0">
+              Replying to
+              <span class="font-semibold">{{ replyTo.author_name }}</span>
+            </p>
+            <p class="reply-excerpt m-0 truncate">{{ replyTo.body }}</p>
+          </div>
+          <button
+            type="button"
+            class="reply-cancel shrink-0 rounded-full p-1 transition-colors"
+            aria-label="Cancel reply"
+            @click="replyTo = null"
+          >
+            <Icon name="solar:close-circle-linear" class="w-5 h-5" />
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative w-9 h-9 shrink-0" aria-hidden="true">
+            <img
+              v-if="isAdmin"
+              :src="COMMENT_AUTHOR_AVATAR"
+              alt=""
+              class="w-full h-full rounded-full object-cover block"
+            />
+            <div
+              v-else
+              class="w-full h-full rounded-full grid place-items-center text-sm font-bold"
+              :class="commentAvatarTint(authorName.trim() || 'Anonymous')"
             >
-              <div class="flex items-baseline gap-2 mb-1">
-                <span class="font-bold">{{ thread.comment.author_name }}</span>
-                <time
-                  class="text-sm text-gray-500 dark:text-gray-400"
-                  :datetime="thread.comment.created_at"
-                >
-                  {{ dateFormat(new Date(thread.comment.created_at)) }}
-                </time>
-                <span
-                  v-if="thread.comment.pending"
-                  class="text-xs uppercase tracking-wide rounded-full border border-amber-400 text-amber-600 dark:text-amber-400 px-2 py-0.5"
-                >
-                  pending
-                </span>
-                <span
-                  v-if="thread.comment.is_author"
-                  class="text-xs uppercase tracking-wide rounded-full border border-green-500 text-green-600 dark:text-green-400 px-2 py-0.5"
-                >
-                  author
-                </span>
-              </div>
-              <p class="whitespace-pre-line dark:text-gray-300 m-0">
-                {{ thread.comment.body }}
-              </p>
-              <button
-                v-if="!thread.comment.pending && !submitted"
-                type="button"
-                class="mt-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 underline underline-offset-2"
-                @click="startReply(thread.comment)"
-              >
-                Reply
-              </button>
-            </article>
-
-            <ul
-              v-if="thread.replies.length"
-              class="list-none p-0 mt-3 ml-4 sm:ml-8 flex flex-col gap-3 border-l-2 border-gray-200 dark:border-gray-800 pl-4"
-            >
-              <li v-for="reply in thread.replies" :key="reply.id">
-                <article
-                  class="rounded-xl border p-4"
-                  :class="cardClass(reply)"
-                >
-                  <div class="flex items-baseline gap-2 mb-1">
-                    <span class="font-bold">{{ reply.author_name }}</span>
-                    <time
-                      class="text-sm text-gray-500 dark:text-gray-400"
-                      :datetime="reply.created_at"
-                    >
-                      {{ dateFormat(new Date(reply.created_at)) }}
-                    </time>
-                    <span
-                      v-if="reply.pending"
-                      class="text-xs uppercase tracking-wide rounded-full border border-amber-400 text-amber-600 dark:text-amber-400 px-2 py-0.5"
-                    >
-                      pending
-                    </span>
-                    <span
-                      v-if="reply.is_author"
-                      class="text-xs uppercase tracking-wide rounded-full border border-green-500 text-green-600 dark:text-green-400 px-2 py-0.5"
-                    >
-                      author
-                    </span>
-                  </div>
-                  <p class="whitespace-pre-line dark:text-gray-300 m-0">
-                    {{ reply.body }}
-                  </p>
-                </article>
-              </li>
-            </ul>
-          </li>
-        </ul>
-      </template>
-
-      <div class="mt-8">
-        <p
-          v-if="submitted"
-          class="rounded-xl border border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/40 p-4 text-green-800 dark:text-green-300"
-        >
-          Thanks! Your comment is awaiting moderation.
-        </p>
-
-        <form
-          v-else
-          class="flex flex-col gap-3"
-          @focusin="onFormInteraction"
-          @submit.prevent="submit"
-        >
+              <template v-if="authorName.trim()">
+                {{ commentInitial(authorName) }}
+              </template>
+              <Icon v-else name="solar:user-linear" class="w-1/2 h-1/2" />
+            </div>
+          </div>
           <input
             v-model="authorName"
             type="text"
             maxlength="50"
-            placeholder="Name (optional)"
-            class="rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-3 py-2"
+            placeholder="Your name (optional)"
+            aria-label="Your name (optional)"
+            autocomplete="nickname"
+            class="field flex-1 min-w-0 rounded-[0.75rem] border px-3.5 py-2"
           />
-          <p
-            v-if="isAdmin"
-            class="m-0 text-sm text-green-700 dark:text-green-400"
-          >
-            Posting as the author: published immediately with the author badge.
-          </p>
-          <p
-            v-if="replyTo"
-            class="m-0 text-sm text-gray-500 dark:text-gray-400"
-          >
-            Replying to <span class="font-bold">{{ replyTo.author_name }}</span>
-            <button
-              type="button"
-              class="ml-2 underline underline-offset-2"
-              @click="replyTo = null"
-            >
-              cancel
-            </button>
-          </p>
-          <textarea
-            ref="bodyEl"
-            v-model="body"
-            required
-            maxlength="4000"
-            rows="4"
-            :placeholder="
-              replyTo ? `Reply to ${replyTo.author_name}…` : 'Leave a comment…'
-            "
-            class="rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-3 py-2"
-          />
-          <input
-            v-model="website"
-            class="comments-hp"
-            type="text"
-            name="website"
-            tabindex="-1"
-            autocomplete="off"
-            aria-hidden="true"
-          />
-          <div ref="turnstileEl" />
+        </div>
 
-          <p
-            v-if="submitError"
-            class="text-sm text-red-600 dark:text-red-400 m-0"
-          >
-            {{ submitError }}
-          </p>
+        <textarea
+          ref="bodyEl"
+          v-model="body"
+          required
+          :maxlength="BODY_MAX"
+          rows="4"
+          :aria-label="replyTo ? `Reply to ${replyTo.author_name}` : 'Comment'"
+          :placeholder="
+            replyTo ? `Reply to ${replyTo.author_name}…` : 'What did you think?'
+          "
+          class="field comment-textarea w-full rounded-[0.75rem] border px-3.5 py-3"
+          @keydown.meta.enter.prevent="submitFromKeyboard"
+          @keydown.ctrl.enter.prevent="submitFromKeyboard"
+        />
+        <input
+          v-model="website"
+          class="comments-hp"
+          type="text"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+        />
+        <div ref="turnstileEl" />
 
+        <p
+          v-if="submitError"
+          class="error-text m-0 flex items-center gap-2 text-sm"
+          role="alert"
+        >
+          <Icon name="solar:danger-circle-linear" class="w-4 h-4 shrink-0" />
+          {{ submitError }}
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="comments-subtitle m-0 text-xs tabular-nums">
+            <span v-if="body.length > BODY_MAX - 500">
+              {{ BODY_MAX - body.length }} characters left
+            </span>
+            <span v-else class="hidden sm:inline">
+              <kbd class="font-sans">{{ shortcutKey }}</kbd> +
+              <kbd class="font-sans">Enter</kbd> to post
+            </span>
+          </p>
           <div class="flex items-center gap-3">
+            <span
+              v-if="authorPosted"
+              class="posted-text inline-flex items-center gap-1 text-sm font-medium"
+              role="status"
+            >
+              <Icon name="solar:check-circle-linear" class="w-4 h-4" />
+              Posted
+            </span>
             <button
               type="submit"
-              :disabled="submitting || body.trim().length < 2"
-              class="rounded-full border-2 border-gray-900 dark:border-gray-100 px-5 py-2 font-bold transition-colors hover:bg-gray-900 hover:text-white dark:hover:bg-gray-100 dark:hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-current"
+              :disabled="!canSubmit"
+              class="submit-button inline-flex items-center gap-2 rounded-full px-5 py-2 font-bold transition-all disabled:opacity-45 disabled:cursor-not-allowed"
             >
+              <Icon
+                :name="
+                  submitting ? 'solar:refresh-linear' : 'solar:plain-2-linear'
+                "
+                class="w-4 h-4"
+                :class="{ 'animate-spin': submitting }"
+              />
               {{
                 submitting
                   ? "Posting…"
@@ -465,32 +587,34 @@ async function submit() {
                     : "Post comment"
               }}
             </button>
-            <span
-              v-if="authorPosted"
-              class="text-sm text-green-700 dark:text-green-400"
-            >
-              Posted!
-            </span>
           </div>
-        </form>
-      </div>
-
-      <template #fallback>
-        <div class="comments-skeleton" aria-hidden="true">
-          Loading comments…
         </div>
-      </template>
-    </ClientOnly>
+      </div>
+    </form>
   </section>
 </template>
 
 <style scoped>
-.comments-skeleton {
-  border: 1px solid transparent;
-  border-radius: 0.75rem;
-  padding: 1rem;
-  color: rgb(107 114 128);
-  animation: comments-pulse 2s infinite;
+.comments-divider {
+  color: rgb(156 163 175 / 0.55);
+}
+
+.comments-title {
+  color: #111827;
+}
+
+.comments-count,
+.comments-subtitle {
+  color: #6b7280;
+}
+
+.skeleton-block {
+  background-color: rgb(243 244 246);
+  animation: comments-pulse 1.6s ease-in-out infinite;
+}
+
+.skeleton-row:nth-child(2) .skeleton-block {
+  animation-delay: 0.2s;
 }
 
 @keyframes comments-pulse {
@@ -499,7 +623,305 @@ async function submit() {
     opacity: 1;
   }
   50% {
-    opacity: 0.5;
+    opacity: 0.45;
+  }
+}
+
+.status-card {
+  color: #4b5563;
+  background-color: rgb(249 250 251);
+  border-color: rgb(229 231 235);
+}
+
+.empty-icon {
+  color: rgb(156 163 175);
+}
+
+.thread-line {
+  color: rgb(209 213 219);
+}
+
+.success-card {
+  color: #065f46;
+  background-color: rgb(236 253 245);
+  border-color: rgb(167 243 208);
+}
+
+.composer {
+  background-color: #ffffff;
+}
+
+.composer-sketch {
+  color: rgb(156 163 175 / 0.65);
+  transition: color 0.25s ease;
+}
+
+.composer:focus-within .composer-sketch {
+  color: #3b82f6;
+}
+
+.author-mode {
+  color: #1d4ed8;
+  background-color: rgb(219 234 254);
+}
+
+.reply-context {
+  color: #374151;
+  background-color: rgb(239 246 255);
+  border-color: #3b82f6;
+}
+
+.reply-excerpt {
+  color: #6b7280;
+}
+
+.reply-cancel {
+  color: #6b7280;
+}
+
+.reply-cancel:hover {
+  color: #111827;
+  background-color: rgb(0 0 0 / 0.05);
+}
+
+.field {
+  color: #111827;
+  background-color: rgb(249 250 251);
+  border-color: rgb(229 231 235);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.field::placeholder {
+  color: #9ca3af;
+}
+
+.field:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: rgb(59 130 246 / 0.6);
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.15);
+}
+
+.comment-textarea {
+  min-height: 7.5rem;
+  max-height: 24rem;
+  resize: vertical;
+  field-sizing: content;
+  line-height: 1.6;
+}
+
+.error-text {
+  color: #dc2626;
+}
+
+.posted-text {
+  color: #047857;
+}
+
+kbd {
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.3rem;
+  border: 1px solid rgb(209 213 219);
+  font-size: 0.7rem;
+}
+
+.submit-button {
+  color: #ffffff;
+  background-color: #111827;
+}
+
+.submit-button:not(:disabled):hover {
+  background-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.submit-button:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Dark */
+html.dark .comments-divider {
+  color: rgb(148 163 184 / 0.35);
+}
+
+html.dark .comments-title {
+  color: #f8fafc;
+}
+
+html.dark .comments-count,
+html.dark .comments-subtitle,
+html.dark .reply-excerpt,
+html.dark .reply-cancel {
+  color: #94a3b8;
+}
+
+html.dark .skeleton-block {
+  background-color: rgb(30 41 59 / 0.7);
+}
+
+html.dark .status-card {
+  color: #cbd5e1;
+  background-color: rgb(30 41 59 / 0.45);
+  border-color: rgb(51 65 85 / 0.6);
+}
+
+html.dark .empty-icon {
+  color: #64748b;
+}
+
+html.dark .thread-line {
+  color: rgb(71 85 105 / 0.8);
+}
+
+html.dark .success-card {
+  color: #a7f3d0;
+  background-color: rgb(16 185 129 / 0.1);
+  border-color: rgb(52 211 153 / 0.25);
+}
+
+html.dark .composer {
+  background-color: rgb(15 23 42 / 0.55);
+}
+
+html.dark .composer-sketch {
+  color: rgb(148 163 184 / 0.4);
+}
+
+html.dark .composer:focus-within .composer-sketch {
+  color: #38bdf8;
+}
+
+html.dark .author-mode {
+  color: #bae6fd;
+  background-color: rgb(14 165 233 / 0.15);
+}
+
+html.dark .reply-context {
+  color: #cbd5e1;
+  background-color: rgb(14 165 233 / 0.08);
+  border-color: #38bdf8;
+}
+
+html.dark .reply-cancel:hover {
+  color: #f8fafc;
+  background-color: rgb(255 255 255 / 0.08);
+}
+
+html.dark .field {
+  color: #e2e8f0;
+  background-color: rgb(2 6 23 / 0.45);
+  border-color: rgb(51 65 85 / 0.8);
+}
+
+html.dark .field::placeholder {
+  color: #64748b;
+}
+
+html.dark .field:focus {
+  background-color: rgb(2 6 23 / 0.65);
+  border-color: rgb(56 189 248 / 0.55);
+  box-shadow: 0 0 0 3px rgb(56 189 248 / 0.15);
+}
+
+html.dark .error-text {
+  color: #f87171;
+}
+
+html.dark .posted-text {
+  color: #6ee7b7;
+}
+
+html.dark kbd {
+  border-color: rgb(71 85 105);
+}
+
+html.dark .submit-button {
+  color: #0f172a;
+  background-color: #f1f5f9;
+}
+
+html.dark .submit-button:not(:disabled):hover {
+  background-color: #7dd3fc;
+}
+
+/* Sepia */
+html.sepia .comments-divider,
+html.sepia .composer-sketch,
+html.sepia .thread-line {
+  color: rgb(92 73 50 / 0.45);
+}
+
+html.sepia .comments-title {
+  color: #2c2013;
+}
+
+html.sepia .comments-count,
+html.sepia .comments-subtitle,
+html.sepia .reply-excerpt,
+html.sepia .reply-cancel,
+html.sepia .empty-icon {
+  color: #756045;
+}
+
+html.sepia .skeleton-block,
+html.sepia .status-card {
+  background-color: #e8dec6;
+}
+
+html.sepia .composer {
+  background-color: #f1e7d0;
+}
+
+html.sepia .composer:focus-within .composer-sketch {
+  color: #8b4513;
+}
+
+html.sepia .author-mode {
+  color: #f1e7d0;
+  background-color: #8b4513;
+}
+
+html.sepia .reply-context {
+  color: #433422;
+  background-color: #e8dec6;
+  border-color: #8b4513;
+}
+
+html.sepia .field {
+  color: #2c2013;
+  background-color: #f6efdd;
+  border-color: rgb(92 73 50 / 0.25);
+}
+
+html.sepia .field::placeholder {
+  color: #9a8466;
+}
+
+html.sepia .field:focus {
+  border-color: rgb(139 69 19 / 0.55);
+  box-shadow: 0 0 0 3px rgb(139 69 19 / 0.15);
+}
+
+html.sepia .submit-button {
+  color: #f1e7d0;
+  background-color: #2c2013;
+}
+
+html.sepia .submit-button:not(:disabled):hover {
+  background-color: #8b4513;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+
+  .submit-button:not(:disabled):hover {
+    transform: none;
   }
 }
 
