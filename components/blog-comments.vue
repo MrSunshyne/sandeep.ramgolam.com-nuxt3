@@ -10,9 +10,6 @@ const props = defineProps<{ slug: string }>();
 const config = useRuntimeConfig();
 const apiBase = config.public.commentsApiUrl;
 
-// Same key the admin dashboard uses — but localStorage is per-origin, so the
-// token must be set once on this site's origin (see comments-worker/README.md).
-const ADMIN_TOKEN_KEY = "comments_admin_token";
 // Remembered display name for author comments (same key as the admin dashboard).
 const AUTHOR_NAME_KEY = "comments_author_name";
 
@@ -25,7 +22,7 @@ const loadFailed = ref(false);
 // Best-effort admin extra: when the moderator's token is in localStorage,
 // pending comments show inline with a badge. No token → no admin request.
 async function loadPendingAsAdmin(): Promise<DisplayComment[]> {
-  const token = localStorage.getItem(ADMIN_TOKEN_KEY);
+  const token = localStorage.getItem(COMMENTS_ADMIN_TOKEN_KEY);
   if (!token) return [];
   try {
     const res = await $fetch<{
@@ -144,7 +141,7 @@ const sectionEl = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
 
 onMounted(() => {
-  isAdmin.value = !!localStorage.getItem(ADMIN_TOKEN_KEY);
+  isAdmin.value = !!localStorage.getItem(COMMENTS_ADMIN_TOKEN_KEY);
   if (isAdmin.value)
     authorName.value = localStorage.getItem(AUTHOR_NAME_KEY) ?? "";
   if (/Mac|iPhone|iPad/.test(navigator.userAgent)) shortcutKey.value = "⌘";
@@ -233,7 +230,7 @@ async function submit() {
   try {
     // The site author's comments are vouched for by the admin token instead
     // of Turnstile, and get published immediately.
-    const adminToken = localStorage.getItem(ADMIN_TOKEN_KEY);
+    const adminToken = localStorage.getItem(COMMENTS_ADMIN_TOKEN_KEY);
     const token = adminToken ? "" : await getToken();
     const submission: CommentSubmission = {
       slug: props.slug,

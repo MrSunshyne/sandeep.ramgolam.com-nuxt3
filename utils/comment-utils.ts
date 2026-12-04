@@ -1,4 +1,10 @@
-// Presentation helpers for the blog comments section.
+// Shared helpers for the blog comments section.
+
+// The comments admin token, when present, makes this browser post as the site
+// author and see the pending queue. localStorage is per-origin, so it is set
+// on this site separately from the admin dashboard: via its "Open blog as
+// author" button (see plugins/comments-admin-token.client.ts) or the console.
+export const COMMENTS_ADMIN_TOKEN_KEY = "comments_admin_token";
 
 export const COMMENT_AUTHOR_AVATAR = "https://github.com/MrSunshyne.png";
 
