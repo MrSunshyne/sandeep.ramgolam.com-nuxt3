@@ -231,6 +231,8 @@ function friendlyError(error: unknown): string {
 // The author's comments are published immediately, so the form stays open for
 // answering more comments; a visitor's form is replaced by a notice.
 const authorPosted = ref(false);
+// A visitor's reply can be auto-approved: then the notice says it's live.
+const submittedLive = ref(false);
 
 async function submit() {
   if (submitting.value) return;
@@ -261,24 +263,26 @@ async function submit() {
         ? { Authorization: `Bearer ${adminToken}` }
         : undefined,
     });
+    // Visitor replies that pass the spam checks are approved straight away.
     const approved = created.status === "approved";
     const mineComment: DisplayComment = {
       id: created.id,
       author_name: authorName.value.trim() || "Anonymous",
       body: body.value.trim(),
       parent_id: replyTo.value?.id ?? null,
-      is_author: approved,
+      is_author: !!adminToken,
       created_at: new Date().toISOString(),
       pending: !approved,
     };
     comments.value = sortByDate([...comments.value, mineComment]);
-    if (approved) {
+    if (adminToken) {
       localStorage.setItem(AUTHOR_NAME_KEY, authorName.value.trim());
       body.value = "";
       replyTo.value = null;
       authorPosted.value = true;
     } else {
-      writeMine([...readMine(), mineComment]);
+      if (!approved) writeMine([...readMine(), mineComment]);
+      submittedLive.value = approved;
       submitted.value = true;
     }
   } catch (error) {
@@ -307,9 +311,17 @@ async function submit() {
           class="w-6 h-6 shrink-0 mt-0.5"
         />
         <div>
-          <p class="m-0 font-semibold">Thanks for your comment!</p>
+          <p class="m-0 font-semibold">
+            {{
+              submittedLive ? "Your reply is live!" : "Thanks for your comment!"
+            }}
+          </p>
           <p class="m-0 mt-0.5 text-sm opacity-85">
-            It's waiting for approval and will show up here for everyone soon.
+            {{
+              submittedLive
+                ? "Thanks for joining the conversation."
+                : "It's waiting for approval and will show up here for everyone soon."
+            }}
           </p>
         </div>
       </div>
