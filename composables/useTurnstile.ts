@@ -53,6 +53,15 @@ export function useTurnstile(container: Ref<HTMLElement | null>) {
     reject: (error: Error) => void;
   } | null = null;
 
+  // The comment form moves between the bottom and a reply thread, which
+  // recreates its container: drop the widget so the next use renders anew.
+  watch(container, (_el, previous) => {
+    if (previous && widgetId !== null) {
+      window.turnstile?.remove(widgetId);
+      widgetId = null;
+    }
+  });
+
   async function ensureWidget(): Promise<TurnstileApi> {
     const turnstile = await loadScript();
     if (widgetId === null && container.value) {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { createReusableTemplate } from "@vueuse/core";
 import type {
   CommentSubmission,
   PublicComment,
@@ -176,10 +177,19 @@ const replyTo = ref<DisplayComment | null>(null);
 const isAdmin = ref(false);
 const bodyEl = ref<HTMLTextAreaElement | null>(null);
 
-function startReply(comment: DisplayComment) {
+// The form is defined once and rendered either at the bottom (new comment) or
+// inside the thread being replied to, where the reply will appear.
+const [DefineComposer, ReuseComposer] = createReusableTemplate();
+
+async function startReply(comment: DisplayComment) {
   replyTo.value = comment;
+  await nextTick(); // the form has moved into the thread
   bodyEl.value?.scrollIntoView({ block: "center", behavior: "smooth" });
   bodyEl.value?.focus({ preventScroll: true });
+}
+
+function cancelReply() {
+  replyTo.value = null;
 }
 
 const BODY_MAX = 4000;
@@ -286,6 +296,196 @@ async function submit() {
     class="comments-section mt-6 mb-24"
     aria-labelledby="comments-heading"
   >
+    <DefineComposer>
+      <div
+        v-if="submitted"
+        class="success-card flex items-start gap-3 rounded-2xl border px-5 py-4"
+        role="status"
+      >
+        <Icon
+          name="solar:check-circle-linear"
+          class="w-6 h-6 shrink-0 mt-0.5"
+        />
+        <div>
+          <p class="m-0 font-semibold">Thanks for your comment!</p>
+          <p class="m-0 mt-0.5 text-sm opacity-85">
+            It's waiting for approval and will show up here for everyone soon.
+          </p>
+        </div>
+      </div>
+
+      <form
+        v-else
+        class="composer relative rounded-2xl p-4 sm:p-6"
+        @focusin="onFormInteraction"
+        @submit.prevent="submit"
+      >
+        <svg
+          class="composer-sketch pointer-events-none absolute -inset-[2px] w-[calc(100%+4px)] h-[calc(100%+4px)]"
+          viewBox="0 0 800 400"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M18 5 Q8 4 5 11 Q2 18 4 32 L4 90 Q2 175 5 260 T4 372 Q3 390 11 394 Q19 398 36 396 L150 397 Q310 394 470 397 T768 395 Q788 396 793 389 Q798 382 796 365 L797 270 Q794 185 797 105 T795 26 Q797 11 789 6 Q781 2 764 4 L640 5 Q480 2 320 5 T40 4 Q25 4 18 5 Z"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+
+        <div class="relative flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="comments-title m-0 text-lg font-bold">
+              {{ replyTo ? "Write a reply" : "Join the conversation" }}
+            </p>
+            <span
+              v-if="isAdmin"
+              class="author-mode inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+            >
+              <Icon name="solar:pen-2-linear" class="w-3.5 h-3.5" />
+              Posting as the author · published instantly
+            </span>
+          </div>
+
+          <div
+            v-if="replyTo"
+            class="reply-context flex items-start gap-3 rounded-[0.75rem] border-l-[3px] px-3 py-2 text-sm"
+          >
+            <Icon name="solar:reply-linear" class="w-4 h-4 mt-0.5 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="m-0">
+                Replying to
+                <span class="font-semibold">{{ replyTo.author_name }}</span>
+              </p>
+              <p class="reply-excerpt m-0 truncate">{{ replyTo.body }}</p>
+            </div>
+            <button
+              type="button"
+              class="reply-cancel shrink-0 rounded-full p-1 transition-colors"
+              aria-label="Cancel reply"
+              @click="cancelReply"
+            >
+              <Icon name="solar:close-circle-linear" class="w-5 h-5" />
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="relative w-9 h-9 shrink-0" aria-hidden="true">
+              <img
+                v-if="isAdmin"
+                :src="COMMENT_AUTHOR_AVATAR"
+                alt=""
+                class="w-full h-full rounded-full object-cover block"
+              />
+              <div
+                v-else
+                class="w-full h-full rounded-full grid place-items-center text-sm font-bold"
+                :class="commentAvatarTint(authorName.trim() || 'Anonymous')"
+              >
+                <template v-if="authorName.trim()">
+                  {{ commentInitial(authorName) }}
+                </template>
+                <Icon v-else name="solar:user-linear" class="w-1/2 h-1/2" />
+              </div>
+            </div>
+            <input
+              v-model="authorName"
+              type="text"
+              maxlength="50"
+              placeholder="Your name (optional)"
+              aria-label="Your name (optional)"
+              autocomplete="nickname"
+              class="field flex-1 min-w-0 rounded-[0.75rem] border px-3.5 py-2"
+            />
+          </div>
+
+          <textarea
+            ref="bodyEl"
+            v-model="body"
+            required
+            :maxlength="BODY_MAX"
+            rows="4"
+            :aria-label="
+              replyTo ? `Reply to ${replyTo.author_name}` : 'Comment'
+            "
+            :placeholder="
+              replyTo
+                ? `Reply to ${replyTo.author_name}…`
+                : 'What did you think?'
+            "
+            class="field comment-textarea w-full rounded-[0.75rem] border px-3.5 py-3"
+            @keydown.meta.enter.prevent="submitFromKeyboard"
+            @keydown.ctrl.enter.prevent="submitFromKeyboard"
+          />
+          <input
+            v-model="website"
+            class="comments-hp"
+            type="text"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+          />
+          <div ref="turnstileEl" />
+
+          <p
+            v-if="submitError"
+            class="error-text m-0 flex items-center gap-2 text-sm"
+            role="alert"
+          >
+            <Icon name="solar:danger-circle-linear" class="w-4 h-4 shrink-0" />
+            {{ submitError }}
+          </p>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="comments-subtitle m-0 text-xs tabular-nums">
+              <span v-if="body.length > BODY_MAX - 500">
+                {{ BODY_MAX - body.length }} characters left
+              </span>
+              <span v-else class="hidden sm:inline">
+                <kbd class="font-sans">{{ shortcutKey }}</kbd> +
+                <kbd class="font-sans">Enter</kbd> to post
+              </span>
+            </p>
+            <div class="flex items-center gap-3">
+              <span
+                v-if="authorPosted"
+                class="posted-text inline-flex items-center gap-1 text-sm font-medium"
+                role="status"
+              >
+                <Icon name="solar:check-circle-linear" class="w-4 h-4" />
+                Posted
+              </span>
+              <button
+                type="submit"
+                :disabled="!canSubmit"
+                class="submit-button inline-flex items-center gap-2 rounded-full px-5 py-2 font-bold transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <Icon
+                  :name="
+                    submitting ? 'solar:refresh-linear' : 'solar:plain-2-linear'
+                  "
+                  class="w-4 h-4"
+                  :class="{ 'animate-spin': submitting }"
+                />
+                {{
+                  submitting
+                    ? "Posting…"
+                    : replyTo
+                      ? "Post reply"
+                      : "Post comment"
+                }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </DefineComposer>
+
     <div class="comments-divider mb-10" aria-hidden="true">
       <svg
         class="w-full h-3 block"
@@ -381,7 +581,7 @@ async function submit() {
         />
 
         <div
-          v-if="thread.replies.length"
+          v-if="thread.replies.length || replyTo?.id === thread.comment.id"
           class="thread-replies relative mt-4 ml-5 pl-5 sm:pl-7"
         >
           <svg
@@ -399,195 +599,39 @@ async function submit() {
               vector-effect="non-scaling-stroke"
             />
           </svg>
-          <ol class="list-none m-0 p-0 flex flex-col gap-4">
+          <ol
+            v-if="thread.replies.length"
+            class="list-none m-0 p-0 flex flex-col gap-4"
+          >
             <li v-for="reply in thread.replies" :key="reply.id">
               <BlogCommentItem :comment="reply" compact />
             </li>
           </ol>
+          <!-- The reply form sits where the reply will appear. -->
+          <div
+            v-if="replyTo?.id === thread.comment.id"
+            :class="{ 'mt-4': thread.replies.length }"
+          >
+            <ReuseComposer />
+          </div>
         </div>
       </li>
     </ol>
 
-    <div
-      v-if="submitted"
-      class="success-card mt-10 flex items-start gap-3 rounded-2xl border px-5 py-4"
-      role="status"
-    >
-      <Icon name="solar:check-circle-linear" class="w-6 h-6 shrink-0 mt-0.5" />
-      <div>
-        <p class="m-0 font-semibold">Thanks for your comment!</p>
-        <p class="m-0 mt-0.5 text-sm opacity-85">
-          It's waiting for approval and will show up here for everyone soon.
-        </p>
-      </div>
+    <div v-if="!replyTo" class="mt-10">
+      <ReuseComposer />
     </div>
-
-    <form
-      v-else
-      class="composer relative mt-10 rounded-2xl p-4 sm:p-6"
-      @focusin="onFormInteraction"
-      @submit.prevent="submit"
+    <button
+      v-else-if="!submitted"
+      type="button"
+      class="new-comment-button hand-drawn-underline-group mt-10 inline-flex items-center gap-2 text-sm font-medium transition-colors"
+      @click="cancelReply"
     >
-      <svg
-        class="composer-sketch pointer-events-none absolute -inset-[2px] w-[calc(100%+4px)] h-[calc(100%+4px)]"
-        viewBox="0 0 800 400"
-        preserveAspectRatio="none"
-        fill="none"
-        aria-hidden="true"
+      <Icon name="solar:pen-new-square-linear" class="w-4 h-4" />
+      <span class="hand-drawn-underline-hover"
+        >Write a new comment instead</span
       >
-        <path
-          d="M18 5 Q8 4 5 11 Q2 18 4 32 L4 90 Q2 175 5 260 T4 372 Q3 390 11 394 Q19 398 36 396 L150 397 Q310 394 470 397 T768 395 Q788 396 793 389 Q798 382 796 365 L797 270 Q794 185 797 105 T795 26 Q797 11 789 6 Q781 2 764 4 L640 5 Q480 2 320 5 T40 4 Q25 4 18 5 Z"
-          stroke="currentColor"
-          stroke-width="1.75"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          vector-effect="non-scaling-stroke"
-        />
-      </svg>
-
-      <div class="relative flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="comments-title m-0 text-lg font-bold">
-            {{ replyTo ? "Write a reply" : "Join the conversation" }}
-          </p>
-          <span
-            v-if="isAdmin"
-            class="author-mode inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-          >
-            <Icon name="solar:pen-2-linear" class="w-3.5 h-3.5" />
-            Posting as the author · published instantly
-          </span>
-        </div>
-
-        <div
-          v-if="replyTo"
-          class="reply-context flex items-start gap-3 rounded-[0.75rem] border-l-[3px] px-3 py-2 text-sm"
-        >
-          <Icon name="solar:reply-linear" class="w-4 h-4 mt-0.5 shrink-0" />
-          <div class="min-w-0 flex-1">
-            <p class="m-0">
-              Replying to
-              <span class="font-semibold">{{ replyTo.author_name }}</span>
-            </p>
-            <p class="reply-excerpt m-0 truncate">{{ replyTo.body }}</p>
-          </div>
-          <button
-            type="button"
-            class="reply-cancel shrink-0 rounded-full p-1 transition-colors"
-            aria-label="Cancel reply"
-            @click="replyTo = null"
-          >
-            <Icon name="solar:close-circle-linear" class="w-5 h-5" />
-          </button>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <div class="relative w-9 h-9 shrink-0" aria-hidden="true">
-            <img
-              v-if="isAdmin"
-              :src="COMMENT_AUTHOR_AVATAR"
-              alt=""
-              class="w-full h-full rounded-full object-cover block"
-            />
-            <div
-              v-else
-              class="w-full h-full rounded-full grid place-items-center text-sm font-bold"
-              :class="commentAvatarTint(authorName.trim() || 'Anonymous')"
-            >
-              <template v-if="authorName.trim()">
-                {{ commentInitial(authorName) }}
-              </template>
-              <Icon v-else name="solar:user-linear" class="w-1/2 h-1/2" />
-            </div>
-          </div>
-          <input
-            v-model="authorName"
-            type="text"
-            maxlength="50"
-            placeholder="Your name (optional)"
-            aria-label="Your name (optional)"
-            autocomplete="nickname"
-            class="field flex-1 min-w-0 rounded-[0.75rem] border px-3.5 py-2"
-          />
-        </div>
-
-        <textarea
-          ref="bodyEl"
-          v-model="body"
-          required
-          :maxlength="BODY_MAX"
-          rows="4"
-          :aria-label="replyTo ? `Reply to ${replyTo.author_name}` : 'Comment'"
-          :placeholder="
-            replyTo ? `Reply to ${replyTo.author_name}…` : 'What did you think?'
-          "
-          class="field comment-textarea w-full rounded-[0.75rem] border px-3.5 py-3"
-          @keydown.meta.enter.prevent="submitFromKeyboard"
-          @keydown.ctrl.enter.prevent="submitFromKeyboard"
-        />
-        <input
-          v-model="website"
-          class="comments-hp"
-          type="text"
-          name="website"
-          tabindex="-1"
-          autocomplete="off"
-          aria-hidden="true"
-        />
-        <div ref="turnstileEl" />
-
-        <p
-          v-if="submitError"
-          class="error-text m-0 flex items-center gap-2 text-sm"
-          role="alert"
-        >
-          <Icon name="solar:danger-circle-linear" class="w-4 h-4 shrink-0" />
-          {{ submitError }}
-        </p>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="comments-subtitle m-0 text-xs tabular-nums">
-            <span v-if="body.length > BODY_MAX - 500">
-              {{ BODY_MAX - body.length }} characters left
-            </span>
-            <span v-else class="hidden sm:inline">
-              <kbd class="font-sans">{{ shortcutKey }}</kbd> +
-              <kbd class="font-sans">Enter</kbd> to post
-            </span>
-          </p>
-          <div class="flex items-center gap-3">
-            <span
-              v-if="authorPosted"
-              class="posted-text inline-flex items-center gap-1 text-sm font-medium"
-              role="status"
-            >
-              <Icon name="solar:check-circle-linear" class="w-4 h-4" />
-              Posted
-            </span>
-            <button
-              type="submit"
-              :disabled="!canSubmit"
-              class="submit-button inline-flex items-center gap-2 rounded-full px-5 py-2 font-bold transition-all disabled:opacity-45 disabled:cursor-not-allowed"
-            >
-              <Icon
-                :name="
-                  submitting ? 'solar:refresh-linear' : 'solar:plain-2-linear'
-                "
-                class="w-4 h-4"
-                :class="{ 'animate-spin': submitting }"
-              />
-              {{
-                submitting
-                  ? "Posting…"
-                  : replyTo
-                    ? "Post reply"
-                    : "Post comment"
-              }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </form>
+    </button>
   </section>
 </template>
 
@@ -672,8 +716,13 @@ async function submit() {
   color: #6b7280;
 }
 
-.reply-cancel {
+.reply-cancel,
+.new-comment-button {
   color: #6b7280;
+}
+
+.new-comment-button:hover {
+  color: #111827;
 }
 
 .reply-cancel:hover {
@@ -752,8 +801,13 @@ html.dark .comments-title {
 html.dark .comments-count,
 html.dark .comments-subtitle,
 html.dark .reply-excerpt,
-html.dark .reply-cancel {
+html.dark .reply-cancel,
+html.dark .new-comment-button {
   color: #94a3b8;
+}
+
+html.dark .new-comment-button:hover {
+  color: #f8fafc;
 }
 
 html.dark .skeleton-block {
@@ -860,6 +914,7 @@ html.sepia .comments-count,
 html.sepia .comments-subtitle,
 html.sepia .reply-excerpt,
 html.sepia .reply-cancel,
+html.sepia .new-comment-button,
 html.sepia .empty-icon {
   color: #756045;
 }
