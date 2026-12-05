@@ -4,6 +4,7 @@ import type {
   CommentSubmission,
   PublicComment,
   PublicCommentsResponse,
+  PublicShare,
 } from "@/types";
 
 const props = defineProps<{ slug: string }>();
@@ -17,6 +18,8 @@ const AUTHOR_NAME_KEY = "comments_author_name";
 type DisplayComment = PublicComment & { pending?: boolean };
 
 const comments = ref<DisplayComment[]>([]);
+// Where the post was shared on social media ("Also discussed on").
+const shares = ref<PublicShare[]>([]);
 const loading = ref(true);
 const loadFailed = ref(false);
 
@@ -96,6 +99,7 @@ async function loadComments() {
     const mineToShow = stillPending
       .filter((c) => !adminIds.has(c.id))
       .map((c) => ({ ...c, pending: true }));
+    shares.value = res.shares ?? [];
     comments.value = sortByDate([
       ...res.comments,
       ...adminPending,
@@ -534,6 +538,42 @@ async function submit() {
       </p>
     </header>
 
+    <div v-if="!loading && shares.length" class="mb-8">
+      <p class="comments-subtitle m-0 mb-2.5 text-sm font-medium">
+        Also discussed on
+      </p>
+      <ul class="list-none m-0 p-0 flex flex-wrap gap-2">
+        <li v-for="share in shares" :key="share.id">
+          <a
+            :href="share.url"
+            target="_blank"
+            rel="noopener"
+            class="share-pill inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors"
+            :class="`share-${share.platform}`"
+          >
+            <svg
+              v-if="share.platform !== 'other'"
+              class="share-icon w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path :d="SHARE_BRANDS[share.platform].path" />
+            </svg>
+            <Icon v-else name="solar:link-linear" class="share-icon w-4 h-4" />
+            {{ shareName(share) }}
+            <span v-if="share.comment_count" class="share-count font-normal">
+              · {{ commentCountLabel(share.comment_count) }}
+            </span>
+            <Icon
+              name="solar:arrow-right-up-linear"
+              class="w-3.5 h-3.5 opacity-60"
+            />
+          </a>
+        </li>
+      </ul>
+    </div>
+
     <div v-if="loading" class="flex flex-col gap-6" aria-hidden="true">
       <div v-for="n in 2" :key="n" class="skeleton-row flex gap-4">
         <div class="skeleton-block w-10 h-10 rounded-full shrink-0" />
@@ -678,6 +718,33 @@ async function submit() {
   50% {
     opacity: 0.45;
   }
+}
+
+.share-pill {
+  color: #111827;
+  background-color: #ffffff;
+  border-color: rgb(229 231 235);
+  text-decoration: none;
+}
+
+.share-pill:hover {
+  border-color: currentColor;
+}
+
+.share-count {
+  color: #6b7280;
+}
+
+.share-linkedin .share-icon {
+  color: #0a66c2;
+}
+
+.share-facebook .share-icon {
+  color: #0866ff;
+}
+
+.share-other .share-icon {
+  color: #6b7280;
 }
 
 .status-card {
@@ -826,6 +893,25 @@ html.dark .skeleton-block {
   background-color: rgb(30 41 59 / 0.7);
 }
 
+html.dark .share-pill {
+  color: #e2e8f0;
+  background-color: rgb(30 41 59 / 0.45);
+  border-color: rgb(51 65 85 / 0.6);
+}
+
+html.dark .share-count,
+html.dark .share-other .share-icon {
+  color: #94a3b8;
+}
+
+html.dark .share-linkedin .share-icon {
+  color: #4c9ce8;
+}
+
+html.dark .share-facebook .share-icon {
+  color: #4c8dff;
+}
+
 html.dark .status-card {
   color: #cbd5e1;
   background-color: rgb(30 41 59 / 0.45);
@@ -934,6 +1020,17 @@ html.sepia .empty-icon {
 html.sepia .skeleton-block,
 html.sepia .status-card {
   background-color: #e8dec6;
+}
+
+html.sepia .share-pill {
+  color: #2c2013;
+  background-color: #ece2cb;
+  border-color: rgb(92 73 50 / 0.25);
+}
+
+html.sepia .share-count,
+html.sepia .share-other .share-icon {
+  color: #756045;
 }
 
 html.sepia .composer {

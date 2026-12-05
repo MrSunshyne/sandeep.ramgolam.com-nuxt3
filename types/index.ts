@@ -8,10 +8,19 @@ export type PublicComment = {
   created_at: string; // ISO-8601
 };
 
+// A place the post was shared (entered in the comments admin).
+export type PublicShare = {
+  id: number;
+  platform: "linkedin" | "x" | "facebook" | "other";
+  url: string;
+  comment_count: number | null; // as last entered; null = not shown
+};
+
 export type PublicCommentsResponse = {
   slug: string;
   count: number;
   comments: PublicComment[];
+  shares: PublicShare[];
 };
 
 export type CommentSubmission = {
