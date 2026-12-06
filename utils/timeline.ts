@@ -186,9 +186,9 @@ export function buildTimeline(sources: TimelineSources): TimelineItem[] {
       title: project.name,
       meta:
         [
-          project.role?.length
-            ? `${project.role.join(", ").trim()} @ ${project.company}`
-            : project.company,
+          [project.role?.join(", ").trim(), project.company]
+            .filter(Boolean)
+            .join(" @ "),
           project.status === "archived" ? "archived" : undefined,
         ]
           .filter(Boolean)

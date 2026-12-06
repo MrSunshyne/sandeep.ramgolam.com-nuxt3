@@ -3,7 +3,7 @@ type Project = {
   name: string;
   url: string;
   role: string[];
-  company: string;
+  company?: string;
   text?: string;
   thumbnail: string;
   started?: string;
@@ -17,7 +17,10 @@ const clipId = `project-clip-${useId()}`;
 
 const meta = computed(() =>
   [
-    `${props.project.role.join(", ").trim()} @ ${props.project.company}`,
+    // personal side projects have no company: just the role
+    [props.project.role.join(", ").trim(), props.project.company]
+      .filter(Boolean)
+      .join(" @ "),
     props.project.started?.slice(0, 4),
     props.project.status === "archived" ? "archived" : undefined,
   ]
