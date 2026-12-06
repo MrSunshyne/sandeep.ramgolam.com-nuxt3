@@ -114,6 +114,7 @@ if (!customOgImageUrl) {
         </div>
       </div>
 
+      <SubscribeCard />
       <BlogComments :slug="slug" />
     </div>
   </article>

@@ -145,11 +145,31 @@ const publicCount = computed(
 const sectionEl = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
 
+// Reply emails link to #comment-<id>: load right away, then scroll to it.
+const highlightId = ref<number | null>(null);
+
+async function revealLinkedComment(id: number) {
+  await nextTick();
+  const el = document.getElementById(`comment-${id}`);
+  if (!el) return;
+  highlightId.value = id;
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  setTimeout(() => {
+    if (highlightId.value === id) highlightId.value = null;
+  }, 3000);
+}
+
 onMounted(() => {
   isAdmin.value = !!localStorage.getItem(COMMENTS_ADMIN_TOKEN_KEY);
   if (isAdmin.value)
     authorName.value = localStorage.getItem(AUTHOR_NAME_KEY) ?? "";
+  else email.value = localStorage.getItem(COMMENTS_EMAIL_KEY) ?? "";
   if (/Mac|iPhone|iPad/.test(navigator.userAgent)) shortcutKey.value = "⌘";
+  const linked = /^#comment-(\d+)$/.exec(location.hash)?.[1];
+  if (linked) {
+    loadComments().then(() => revealLinkedComment(Number(linked)));
+    return;
+  }
   if (!sectionEl.value || !("IntersectionObserver" in window)) {
     loadComments();
     return;
@@ -180,6 +200,14 @@ const replyTo = ref<DisplayComment | null>(null);
 // The admin token is in this browser: comments post as the site author.
 const isAdmin = ref(false);
 const bodyEl = ref<HTMLTextAreaElement | null>(null);
+// Optional email opt-ins (visitors only). The address is only sent when a box
+// is ticked, and needs confirming once before any email goes out.
+const notifyReplies = ref(false);
+const subscribePosts = ref(false);
+const email = ref("");
+const wantsEmail = computed(() => notifyReplies.value || subscribePosts.value);
+// The submitted comment asked for emails: the success notice mentions confirming.
+const optedIn = ref(false);
 
 // The form is defined once and rendered either at the bottom (new comment) or
 // inside the thread being replied to, where the reply will appear.
@@ -198,7 +226,10 @@ function cancelReply() {
 
 const BODY_MAX = 4000;
 const canSubmit = computed(
-  () => !submitting.value && body.value.trim().length >= 2,
+  () =>
+    !submitting.value &&
+    body.value.trim().length >= 2 &&
+    (isAdmin.value || !wantsEmail.value || email.value.trim() !== ""),
 );
 
 // Cmd/Ctrl+Enter posts from the textarea.
@@ -248,6 +279,7 @@ async function submit() {
     // of Turnstile, and get published immediately.
     const adminToken = localStorage.getItem(COMMENTS_ADMIN_TOKEN_KEY);
     const token = adminToken ? "" : await getToken();
+    const sendEmail = !adminToken && wantsEmail.value;
     const submission: CommentSubmission = {
       slug: props.slug,
       author_name: authorName.value.trim() || undefined,
@@ -256,6 +288,11 @@ async function submit() {
       website: website.value,
       form_started_at: formStartedAt.value,
       parent_id: replyTo.value?.id,
+      ...(sendEmail && {
+        email: email.value.trim(),
+        notify_replies: notifyReplies.value,
+        subscribe_posts: subscribePosts.value,
+      }),
     };
     const created = await $fetch<{
       id: number;
@@ -286,6 +323,9 @@ async function submit() {
       authorPosted.value = true;
     } else {
       if (!approved) writeMine([...readMine(), mineComment]);
+      if (sendEmail)
+        localStorage.setItem(COMMENTS_EMAIL_KEY, email.value.trim());
+      optedIn.value = sendEmail;
       submittedLive.value = approved;
       submitted.value = true;
     }
@@ -326,6 +366,10 @@ async function submit() {
                 ? "Thanks for joining the conversation."
                 : "It's waiting for approval and will show up here for everyone soon."
             }}
+          </p>
+          <p v-if="optedIn" class="m-0 mt-2 text-sm opacity-85">
+            If it's your first time asking for emails, check your inbox for a
+            confirmation link.
           </p>
         </div>
       </div>
@@ -446,6 +490,40 @@ async function submit() {
             autocomplete="off"
             aria-hidden="true"
           />
+          <div v-if="!isAdmin" class="email-optins flex flex-col gap-2 text-sm">
+            <label class="optin inline-flex items-start gap-2.5 cursor-pointer">
+              <input
+                v-model="notifyReplies"
+                type="checkbox"
+                class="optin-box mt-0.5 shrink-0"
+              />
+              <span>Email me when someone replies</span>
+            </label>
+            <label class="optin inline-flex items-start gap-2.5 cursor-pointer">
+              <input
+                v-model="subscribePosts"
+                type="checkbox"
+                class="optin-box mt-0.5 shrink-0"
+              />
+              <span>Also send me Sandeep's new posts and projects</span>
+            </label>
+            <div v-if="wantsEmail" class="flex flex-col gap-1.5 sm:pl-[1.6rem]">
+              <input
+                v-model="email"
+                type="email"
+                required
+                maxlength="254"
+                placeholder="you@example.com"
+                aria-label="Your email"
+                autocomplete="email"
+                class="field w-full sm:max-w-sm rounded-[0.75rem] border px-3.5 py-2"
+              />
+              <p class="comments-subtitle m-0 text-xs">
+                One confirmation email. Never shown publicly. Unsubscribe
+                anytime.
+              </p>
+            </div>
+          </div>
           <div ref="turnstileEl" />
 
           <p
@@ -627,6 +705,8 @@ async function submit() {
     <ol v-else class="list-none m-0 p-0 flex flex-col gap-7">
       <li v-for="thread in threads" :key="thread.comment.id">
         <BlogCommentItem
+          :id="`comment-${thread.comment.id}`"
+          :class="{ 'comment-highlight': highlightId === thread.comment.id }"
           :comment="thread.comment"
           :can-reply="!thread.comment.pending && !submitted"
           @reply="startReply"
@@ -656,7 +736,12 @@ async function submit() {
             class="list-none m-0 p-0 flex flex-col gap-4"
           >
             <li v-for="reply in thread.replies" :key="reply.id">
-              <BlogCommentItem :comment="reply" compact />
+              <BlogCommentItem
+                :id="`comment-${reply.id}`"
+                :class="{ 'comment-highlight': highlightId === reply.id }"
+                :comment="reply"
+                compact
+              />
             </li>
           </ol>
           <!-- The reply form sits where the reply will appear. -->
@@ -842,6 +927,35 @@ async function submit() {
   color: #dc2626;
 }
 
+.optin {
+  color: #374151;
+}
+
+.optin-box {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #2563eb;
+}
+
+.comment-highlight {
+  --flash: rgb(59 130 246 / 0.12);
+  border-radius: 0.75rem;
+  scroll-margin: 6rem 0;
+  animation: comment-flash 3s ease-out;
+}
+
+@keyframes comment-flash {
+  0%,
+  40% {
+    background-color: var(--flash);
+    box-shadow: 0 0 0 8px var(--flash);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
 .posted-text {
   color: #047857;
 }
@@ -980,6 +1094,18 @@ html.dark .error-text {
   color: #f87171;
 }
 
+html.dark .optin {
+  color: #cbd5e1;
+}
+
+html.dark .optin-box {
+  accent-color: #38bdf8;
+}
+
+html.dark .comment-highlight {
+  --flash: rgb(56 189 248 / 0.14);
+}
+
 html.dark .posted-text {
   color: #6ee7b7;
 }
@@ -1067,6 +1193,18 @@ html.sepia .field:focus {
   box-shadow: 0 0 0 3px rgb(139 69 19 / 0.15);
 }
 
+html.sepia .optin {
+  color: #433422;
+}
+
+html.sepia .optin-box {
+  accent-color: #8b4513;
+}
+
+html.sepia .comment-highlight {
+  --flash: rgb(139 69 19 / 0.12);
+}
+
 html.sepia .submit-button {
   color: #f1e7d0;
   background-color: #2c2013;
@@ -1077,7 +1215,8 @@ html.sepia .submit-button:not(:disabled):hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-block {
+  .skeleton-block,
+  .comment-highlight {
     animation: none;
   }
 

@@ -31,6 +31,19 @@ export type CommentSubmission = {
   website: string; // honeypot — always ''
   form_started_at: number; // epoch ms of first form interaction
   parent_id?: number; // reply target (approved top-level comment)
+  // Email opt-ins; `email` is sent only when one of them is true.
+  email?: string;
+  notify_replies?: boolean;
+  subscribe_posts?: boolean;
+};
+
+// A subscriber's own settings, read with the token from their email links.
+export type SubscriptionPrefs = {
+  email: string;
+  status: "pending" | "active" | "unsubscribed";
+  wants_posts: boolean;
+  wants_replies: boolean;
+  pending_posts: boolean; // asked for posts, not confirmed yet
 };
 
 export type BlogPost = {
