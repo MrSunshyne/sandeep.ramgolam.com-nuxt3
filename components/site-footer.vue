@@ -21,6 +21,9 @@ const year = new Date().getFullYear();
         <li>
           <NuxtLink to="/timeline">Timeline</NuxtLink>
         </li>
+        <li>
+          <NuxtLink to="/subscribe/">Subscribe</NuxtLink>
+        </li>
       </ul>
       <div class="ml-4 pl-4 border-l border-gray-300 dark:border-slate-600">
         <ClientOnly>

@@ -7,6 +7,10 @@ import type { PublicShare } from "@/types";
 // author" button (see plugins/comments-admin-token.client.ts) or the console.
 export const COMMENTS_ADMIN_TOKEN_KEY = "comments_admin_token";
 
+// A visitor's email, remembered after they ask for emails once (comment form
+// or subscribe form) so they don't retype it.
+export const COMMENTS_EMAIL_KEY = "comments_email";
+
 export const COMMENT_AUTHOR_AVATAR = "https://github.com/MrSunshyne.png";
 
 // Brand marks (Simple Icons paths) for share links.
