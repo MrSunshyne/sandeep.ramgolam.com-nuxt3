@@ -1,3 +1,44 @@
+const profile = {
+  name: "Sandeep Ramgolam",
+  handle: "MrSunshyne",
+  location: "Mauritius",
+  since: 2009,
+  headline: "Engineer based in Mauritius, building for the web since 2009.",
+  summary:
+    "Software engineer based in Mauritius building web products with AI agents, exploring browser-native AI (WebMCP, Chrome Built-in AI), and helping engineering leaders adopt practical AI workflows through Upcode.",
+  email: "sandeep@ramgolam.com",
+  website: "https://sandeep.ramgolam.com",
+  links: {
+    github: "https://github.com/MrSunshyne",
+    huggingface: "https://huggingface.co/sandeepramgolam",
+    linkedin: "https://www.linkedin.com/in/sandeep-ramgolam-bb18b526/",
+    x: "https://x.com/__Sun__",
+    gde: "https://developers.google.com/profile/u/sandeepramgolam",
+    codersmu: "https://coders.mu",
+    biro: "https://biro.mu/",
+    upcode: "https://www.upcode.mu",
+  },
+};
+
+const howIWork = [
+  {
+    title: "Agentic product delivery",
+    text: "I direct coding agents (Claude Code, OpenAI Codex, Antigravity, omp) through clear plans, tight feedback loops and reviewable diffs rather than hand-typing every line.",
+  },
+  {
+    title: "Web & UX judgment",
+    text: "Agents speed up implementation, not taste. Architecture, data modeling, accessibility, edge cases and knowing what not to build still come from 17 years in production.",
+  },
+  {
+    title: "Browser-native & edge-first",
+    text: "Shipping end-to-end across Vue/Nuxt, Cloudflare Workers/D1/R2, WebMCP, Chrome Built-in AI, and custom fine-tuned models on Modal and Hugging Face when off-the-shelf APIs fall short.",
+  },
+  {
+    title: "Helping teams transition",
+    text: "Through Upcode and Coders.mu, I work with engineering leaders and teams moving past ad-hoc prompting toward repeatable, reviewable AI workflows.",
+  },
+];
+
 const employment = [
   {
     date_start: "Feb 2023",
@@ -5,23 +46,31 @@ const employment = [
     job_title: "Senior Front-end Developer",
     company: "Livestorm",
     company_website: "https://www.livestorm.co",
-    text: "Frontend Tribe // Enjoying Vue and GraphQL.",
+    text: "Frontend Tribe // Vue and GraphQL.",
+  },
+  {
+    date_start: "Dec 2025",
+    date_end: "Present",
+    job_title: "Co-Founder",
+    company: "Biro.mu",
+    company_website: "https://biro.mu/",
+    text: "Browser-based sales, inventory, POS and MRA fiscalisation for Mauritian SMEs.",
+  },
+  {
+    date_start: "2022",
+    date_end: "Present",
+    job_title: "Co-Founder & Trainer",
+    company: "Upcode.mu",
+    company_website: "https://www.upcode.mu",
+    text: "Helping engineering leaders and teams transition to practical AI workflows and modern web engineering.",
   },
   {
     date_start: "2019",
     date_end: "Present",
     job_title: "Lead Organizer",
-    company: "frontend.mu",
-    company_website: "https://www.frontend.mu",
-    text: "Frontend Community & Meetups in Mauritius",
-  },
-  {
-    date_start: "2022",
-    date_end: "Present",
-    job_title: "Founder & Trainer",
-    company: "Upcode.mu",
-    company_website: "https://www.upcode.mu",
-    text: "Professional Frontend Development Training",
+    company: "Coders.mu",
+    company_website: "https://coders.mu",
+    text: "Tech community & monthly meetups in Mauritius covering web engineering, AI and cloud.",
   },
   {
     date_start: "Sep 2022",
@@ -67,31 +116,31 @@ const employment = [
   {
     date_start: "2014",
     date_end: "2015",
-    job_title: "Front-end Developer ",
-    company: " Prodigious (Publicis Group)",
+    job_title: "Front-end Developer",
+    company: "Prodigious (Publicis Group)",
     company_website: "",
     text: "",
   },
   {
     date_start: "2013",
     date_end: "2014",
-    job_title: "Web Developer ",
-    company: " Trace Software Industries",
+    job_title: "Web Developer",
+    company: "Trace Software Industries",
     company_website: "",
     text: "",
   },
   {
     date_start: "2011",
     date_end: "2013",
-    job_title: "Front-end Developer ",
-    company: " Noveo LTD",
+    job_title: "Front-end Developer",
+    company: "Noveo LTD",
     company_website: "",
     text: "",
   },
   {
     date_start: "2009",
     date_end: "2011",
-    job_title: "Web Developer & Graphic Designer ",
+    job_title: "Web Developer & Graphic Designer",
     company: "Maujobs Ltd",
     company_website: "",
     text: "",
@@ -128,29 +177,29 @@ const education = [
 
 const stack = [
   {
-    title: "Frontend",
-    tech: "Vue 3, Nuxt, Astro, React, TailwindCSS, TypeScript, GraphQL",
+    title: "Agentic & AI",
+    tech: "Claude Code, OpenAI Codex, Antigravity, OpenCode, omp, Orca, MCP & WebMCP, Chrome Built-in AI",
   },
   {
-    title: "Agentic Eng",
-    tech: "Claude code, Opencode, Antigravity, OpenAI Codex",
+    title: "Models & ML",
+    tech: "Hugging Face, Modal, LoRA fine-tuning (FLUX.2), Ollama, MLX, Superwhisper",
   },
   {
-    title: "UX/Design",
-    tech: "Figma, Sketch, Photopea",
+    title: "Web & UI",
+    tech: "Vue 3, Nuxt, TypeScript, Tailwind CSS, Astro, React, Three.js, MapLibre, GraphQL",
   },
   {
-    title: "Tooling",
-    tech: "git, Vite, GitHub, docker, Cloudflare Workers, Grafana, Prometheus, Loki, Postgres, Podman",
+    title: "Backend & Edge",
+    tech: "Cloudflare Workers, D1, R2, Hono, Node.js, Python, Postgres",
   },
   {
-    title: "CMS",
-    tech: "AdonisJS, Directus, Nuxt Content, Ghost, Notion, Google Sheets",
+    title: "Infra & Ops",
+    tech: "Linux, macOS, Git, GitHub Actions, Docker, Podman, Grafana, Prometheus, Loki",
   },
   {
-    title: "OS",
-    tech: "Linux, macOS",
+    title: "Design",
+    tech: "Figma, Photopea",
   },
 ];
 
-export { employment, education, stack };
+export { profile, howIWork, employment, education, stack };
