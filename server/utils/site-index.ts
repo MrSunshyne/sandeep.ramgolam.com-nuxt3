@@ -6,8 +6,8 @@ import {
   employment,
   education,
   stack,
-} from "../../data/experience.js";
-import { projects } from "../../data/projects/index.js";
+} from "~~/data/experience";
+import { projects } from "~~/data/projects";
 
 export type IndexedPost = {
   slug: string;

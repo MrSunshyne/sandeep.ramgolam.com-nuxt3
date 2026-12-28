@@ -118,7 +118,8 @@ export const listProjectsTool = defineWebMCPTool<{
     properties: {
       query: {
         type: "string",
-        description: "Optional keyword matching project name, tech, or summary.",
+        description:
+          "Optional keyword matching project name, tech, or summary.",
       },
       status: {
         type: "string",
@@ -127,7 +128,7 @@ export const listProjectsTool = defineWebMCPTool<{
       },
       limit: {
         type: "number",
-        description: "Max projects to return (1-10, default 6).",
+        description: "Max projects to return (1-10, default 5).",
       },
     },
   },
@@ -135,7 +136,7 @@ export const listProjectsTool = defineWebMCPTool<{
     const { projects } = await loadSiteIndex(signal);
     const q = args?.query?.trim().toLowerCase() ?? "";
     const status = args?.status ?? "active";
-    const limit = clampLimit(args?.limit, 6, 10);
+    const limit = clampLimit(args?.limit, 5, 10);
 
     const matched = projects.filter((project) => {
       if (status !== "all" && project.status !== status) return false;
@@ -174,7 +175,8 @@ export const listTalksTool = defineWebMCPTool<{
     properties: {
       query: {
         type: "string",
-        description: "Optional keyword matching talk title, event, or description.",
+        description:
+          "Optional keyword matching talk title, event, or description.",
       },
       year: {
         type: "number",
@@ -190,7 +192,7 @@ export const listTalksTool = defineWebMCPTool<{
     const { talks } = await loadSiteIndex(signal);
     const q = args?.query?.trim().toLowerCase() ?? "";
     const year = typeof args?.year === "number" ? String(args.year) : "";
-    const limit = clampLimit(args?.limit, 6, 10);
+    const limit = clampLimit(args?.limit, 5, 10);
 
     const matched = talks.filter((talk) => {
       if (year && !talk.date.startsWith(year)) return false;

@@ -152,20 +152,21 @@ defineProps<{
         width: '390px',
         height: '630px',
         display: 'flex',
-        alignItems: 'flex-end',
+        alignItems: 'center',
         justifyContent: 'center',
         paddingRight: '52px',
-        paddingBottom: '26px',
+        paddingTop: '12px',
+        paddingBottom: '12px',
         position: 'relative',
       }"
     >
       <img
         src="/assets/sun-bust.png"
-        width="286"
-        height="568"
+        width="264"
+        height="525"
         :style="{
-          width: '286px',
-          height: '568px',
+          width: '264px',
+          height: '525px',
           objectFit: 'contain',
         }"
       />

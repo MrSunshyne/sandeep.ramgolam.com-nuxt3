@@ -48,11 +48,42 @@ test.describe("Navigation", () => {
     // Check for main name
     await expect(page.locator("text=Sandeep Ramgolam").first()).toBeVisible();
     // Check for key sections
+    await expect(page.locator("h2", { hasText: "How I work" })).toBeVisible();
     await expect(
       page.locator("h2", { hasText: "My tech stack" }),
     ).toBeVisible();
     await expect(page.locator("h2", { hasText: "Career" })).toBeVisible();
     await expect(page.locator("h2", { hasText: "Education" })).toBeVisible();
+    await expect(page.locator("text=Biro.mu").first()).toBeVisible();
+  });
+
+  test("exposes agent-readable llms.txt, site-index.json, and Person JSON-LD", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const jsonLd = await page
+      .locator('script[type="application/ld+json"]')
+      .first()
+      .textContent();
+    expect(jsonLd).toContain('"@type":"Person"');
+    await expect(
+      page.locator('a[href="https://huggingface.co/sandeepramgolam"]'),
+    ).toBeVisible();
+
+    const llmsRes = await request.get("/llms.txt");
+    expect(llmsRes.ok()).toBeTruthy();
+    const llmsText = await llmsRes.text();
+    expect(llmsText).toContain("# Sandeep Ramgolam");
+    expect(llmsText).toContain("## How I work");
+
+    const indexRes = await request.get("/site-index.json");
+    expect(indexRes.ok()).toBeTruthy();
+    const indexJson = await indexRes.json();
+    expect(indexJson.profile.name).toBe("Sandeep Ramgolam");
+    expect(indexJson.posts.length).toBeGreaterThan(0);
+    expect(indexJson.projects.length).toBeGreaterThan(0);
+    expect(indexJson.talks.length).toBeGreaterThan(0);
   });
 
   test("projects open as the timeline filtered to projects", async ({

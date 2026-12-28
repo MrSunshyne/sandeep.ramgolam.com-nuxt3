@@ -80,7 +80,9 @@
               >vue-webmcp</a
             >, and write about what holds up in practice.
           </p>
-          <p class="print:hidden text-sm sm:text-base text-gray-600 dark:text-gray-400">
+          <p
+            class="print:hidden text-sm sm:text-base text-gray-600 dark:text-gray-400"
+          >
             Read more on how this shift happened:
             <NuxtLink
               to="/blog/a-year-without-writing-code"
@@ -146,15 +148,13 @@
       <p class="page-subtitle">What actually changed in how I build products</p>
 
       <div class="mt-6 sm:mt-8 grid sm:grid-cols-2 gap-6 sm:gap-8">
-        <div
-          v-for="item in howIWork"
-          :key="item.title"
-          class="space-y-1.5"
-        >
+        <div v-for="item in howIWork" :key="item.title" class="space-y-1.5">
           <h3 class="text-base sm:text-lg font-bold dark:text-white text-black">
             {{ item.title }}
           </h3>
-          <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+          <p
+            class="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed"
+          >
             {{ item.text }}
           </p>
         </div>
