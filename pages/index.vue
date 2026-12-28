@@ -1,7 +1,53 @@
 <script setup lang="ts">
+import { profile } from "@/data/experience";
+
 definePageMeta({
   layout: "home",
 });
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      name: profile.name,
+      alternateName: profile.handle,
+      url: profile.website,
+      email: `mailto:${profile.email}`,
+      jobTitle: "Software Engineer",
+      description: profile.summary,
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: "MU",
+      },
+      knowsAbout: [
+        "Agentic Engineering",
+        "WebMCP",
+        "Chrome Built-in AI",
+        "Web Technologies",
+        "Vue.js",
+        "Nuxt",
+        "TypeScript",
+        "Cloudflare Workers",
+        "UX Design",
+        "LoRA Fine-tuning",
+      ],
+      sameAs: [
+        profile.links.github,
+        profile.links.huggingface,
+        profile.links.linkedin,
+        profile.links.x,
+        profile.links.gde,
+      ],
+    },
+    {
+      "@type": "WebSite",
+      name: profile.name,
+      url: profile.website,
+      description: profile.summary,
+    },
+  ],
+};
 
 useHead({
   title: "Sandeep Ramgolam | Web, AI & products",
@@ -19,6 +65,12 @@ useHead({
       property: "og:description",
       content:
         "Engineer based in Mauritius, building for the web since 2009. Shipping products with AI agents, exploring browser-native AI, UX, Linux and nature.",
+    },
+  ],
+  script: [
+    {
+      type: "application/ld+json",
+      innerHTML: JSON.stringify(personJsonLd),
     },
   ],
 });

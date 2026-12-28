@@ -63,8 +63,8 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       crawlLinks: true,
-      // Only linked from emails, so the crawler can't find them.
-      routes: ["/", "/subscribe/confirm/", "/subscribe/manage/"],
+      // Only linked from emails or agent tooling, so the crawler can't always find them.
+      routes: ["/", "/subscribe/confirm/", "/subscribe/manage/", "/llms.txt"],
       failOnError: false,
     },
   },
