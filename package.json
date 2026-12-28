@@ -54,6 +54,7 @@
     "@nuxt/ui": "^4.13.0",
     "@vueuse/core": "^15.0.0",
     "motion-v": "^2.13.0",
-    "nuxt-mcp-dev": "^0.3.2"
+    "nuxt-mcp-dev": "^0.3.2",
+    "vue-webmcp": "^0.3.3"
   }
 }

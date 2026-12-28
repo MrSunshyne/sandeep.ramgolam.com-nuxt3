@@ -64,7 +64,13 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: true,
       // Only linked from emails or agent tooling, so the crawler can't always find them.
-      routes: ["/", "/subscribe/confirm/", "/subscribe/manage/", "/llms.txt"],
+      routes: [
+        "/",
+        "/subscribe/confirm/",
+        "/subscribe/manage/",
+        "/llms.txt",
+        "/site-index.json",
+      ],
       failOnError: false,
     },
   },
