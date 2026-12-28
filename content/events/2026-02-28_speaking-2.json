@@ -1,0 +1,23 @@
+{
+  "event_date": "02/28/2026",
+  "event_name": "Front-end Coders Meetup",
+  "location": "Spoon Consulting, Vivéa Business Park, Moka",
+  "event_type": [
+    "speaking"
+  ],
+  "published": true,
+  "topic": "Unspoken costs of running useful AI as a developer",
+  "talk_title": "Unspoken costs of running useful AI as a developer",
+  "description": "Interactive session on the real subscription and token costs of relying on frontier models for day-to-day engineering, and what it means for developers.",
+  "links": [
+    {
+      "title": "Blog Post",
+      "url": "/blog/frontend-coders-meetup-february-2026"
+    },
+    {
+      "title": "Event Page",
+      "url": "https://coders.mu/meetup/68"
+    }
+  ],
+  "video": null
+}

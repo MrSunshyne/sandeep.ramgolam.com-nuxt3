@@ -9,7 +9,8 @@
   ],
   "published": true,
   "topic": "Vibe Coding - Lessons and Experiences Learned",
-  "description": "",
+  "talk_title": "Vibe Coding - Lessons and Experiences Learned",
+  "description": "Shared practical lessons, failure modes and workflow shifts from building real projects with AI coding tools.",
   "links": [
     {
       "title": "Event Page",
