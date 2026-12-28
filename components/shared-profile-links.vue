@@ -34,6 +34,16 @@
         class="svgicon text-black hover:text-blue-500 w-10 h-10 dark:text-white"
       />
     </a>
+    <a
+      target="_blank"
+      rel="noopener"
+      href="https://huggingface.co/sandeepramgolam"
+    >
+      <span class="sr-only">Hugging Face Profile</span>
+      <IconsHuggingface
+        class="svgicon text-black hover:text-blue-500 w-10 h-10 dark:text-white"
+      />
+    </a>
   </div>
 </template>
 

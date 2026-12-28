@@ -4,21 +4,21 @@ definePageMeta({
 });
 
 useHead({
-  title: "Sandeep Ramgolam | thoughts, experiments, experiences",
+  title: "Sandeep Ramgolam | Web, AI & products",
   meta: [
     {
       name: "description",
       content:
-        "Technologist, Mauritian, who loves front-end, UX design, Linux and nature. This is where I share my thoughts, experiments and experiences.",
+        "Engineer based in Mauritius, building for the web since 2009. Shipping products with AI agents, exploring browser-native AI, UX, Linux and nature.",
     },
     {
       property: "og:title",
-      content: "Sandeep Ramgolam | thoughts, experiments, experiences",
+      content: "Sandeep Ramgolam | Web, AI & products",
     },
     {
       property: "og:description",
       content:
-        "Technologist, Mauritian, who loves front-end, UX design, Linux and nature. This is where I share my thoughts, experiments and experiences.",
+        "Engineer based in Mauritius, building for the web since 2009. Shipping products with AI agents, exploring browser-native AI, UX, Linux and nature.",
     },
   ],
 });
