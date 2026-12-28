@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { projects } from "~/data/projects";
 
-// The newest few featured ones, newest first
+// Curated homepage showcase (falls back to newest featured if fewer than 4 are pinned)
 const featured = projects.filter((p) => p.featured);
-const latest = featured.slice(0, 4);
+const pinned = featured.filter((p) => "homeFeatured" in p && p.homeFeatured);
+const latest = (pinned.length >= 4 ? pinned : featured).slice(0, 4);
+const latestNames = new Set(latest.map((p) => p.name));
 
 // The row after them points at the rest, all of them on the timeline: a peek
 // at what comes next, with the very next project on top of the pile (painted
 // last)
-const upNext = featured.slice(4, 7).reverse();
+const upNext = featured
+  .filter((p) => !latestNames.has(p.name))
+  .slice(0, 3)
+  .reverse();
 const firstYear = Math.min(
   ...projects.map((p) => Number(p.started.slice(0, 4))),
 );
