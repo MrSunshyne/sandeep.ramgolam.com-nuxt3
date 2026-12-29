@@ -16,7 +16,7 @@ const profile = {
     gde: "https://developers.google.com/profile/u/sandeepramgolam",
     codersmu: "https://coders.mu",
     biro: "https://biro.mu/",
-    upcode: "https://www.upcode.mu",
+    upcode: "https://www.linkedin.com/company/upcodemu",
   },
 };
 
@@ -61,7 +61,7 @@ const employment = [
     date_end: "Present",
     job_title: "Co-Founder & Trainer",
     company: "Upcode.mu",
-    company_website: "https://www.upcode.mu",
+    company_website: "https://www.linkedin.com/company/upcodemu",
     text: "Helping engineering leaders and teams transition to practical AI workflows and modern web engineering.",
   },
   {
