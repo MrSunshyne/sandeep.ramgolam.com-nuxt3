@@ -23,7 +23,7 @@ const profile = {
 const howIWork = [
   {
     title: "Agentic product delivery",
-    text: "I direct coding agents (Claude Code, OpenAI Codex, Antigravity, omp) through clear plans, tight feedback loops and reviewable diffs rather than hand-typing every line.",
+    text: "I direct coding agents (Claude Code, Antigravity, omp) through clear plans, tight feedback loops and reviewable diffs rather than hand-typing every line.",
   },
   {
     title: "Web & UX judgment",
@@ -178,7 +178,7 @@ const education = [
 const stack = [
   {
     title: "Agentic & AI",
-    tech: "Claude Code, OpenAI Codex, Antigravity, OpenCode, omp, Orca, MCP & WebMCP, Chrome Built-in AI",
+    tech: "Claude Code, Antigravity, omp, Orca, MCP & WebMCP, Chrome Built-in AI",
   },
   {
     title: "Models & ML",
