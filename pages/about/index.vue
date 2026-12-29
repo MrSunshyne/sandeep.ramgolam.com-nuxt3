@@ -50,10 +50,10 @@
           </p>
           <p>
             Over the past year my day-to-day shifted from writing code by hand
-            to directing AI agents to design, build and ship full products —
-            from Cloudflare Workers and 3D geospatial maps to browser-native AI
-            tooling and fine-tuned models. Seventeen years of frontend, UX and
-            architecture work is what keeps those systems coherent.
+            to working with AI agents to build and ship products. That includes
+            Cloudflare Workers, 3D maps, browser-native AI tools, and fine-tuned
+            models. Seventeen years of frontend, UX and architecture work helps
+            me review what they produce and keep things maintainable.
           </p>
           <p>
             Through
@@ -372,7 +372,7 @@ function print() {
 }
 
 const description =
-  "Background, workflow, stack, career and projects of Sandeep Ramgolam — software engineer in Mauritius building web products with AI agents.";
+  "Background, workflow, stack, career and projects of Sandeep Ramgolam, a software engineer in Mauritius building web products with AI agents.";
 
 useHead({
   title: "About | Sandeep Ramgolam",

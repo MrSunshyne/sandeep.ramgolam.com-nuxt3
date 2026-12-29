@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
     "",
     ...currentRoles.map((job) => {
       const site = job.company_website ? ` (${job.company_website})` : "";
-      const note = job.text ? ` — ${job.text}` : "";
+      const note = job.text ? `: ${job.text}` : "";
       return `- **${job.company}**${site}: ${job.job_title} (${job.date_start} – ${job.date_end})${note}`;
     }),
     "",
@@ -52,7 +52,7 @@ export default defineEventHandler(async (event) => {
     `## Recent talks (${talks.length} total)`,
     "",
     ...recentTalks.map((talk) => {
-      const desc = talk.description ? ` — ${talk.description}` : "";
+      const desc = talk.description ? `: ${talk.description}` : "";
       const loc = talk.location ? `, ${talk.location}` : "";
       return `- ${talk.date} · **${talk.title}** (${talk.event}${loc})${desc}`;
     }),
@@ -60,7 +60,7 @@ export default defineEventHandler(async (event) => {
     `## Recent blog posts (${posts.length} total)`,
     "",
     ...recentPosts.map((post) => {
-      const excerpt = post.excerpt ? ` — ${post.excerpt}` : "";
+      const excerpt = post.excerpt ? `: ${post.excerpt}` : "";
       return `- [${post.title}](${post.url}) (${post.date})${excerpt}`;
     }),
     "",

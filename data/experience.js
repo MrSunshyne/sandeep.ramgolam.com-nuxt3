@@ -23,19 +23,19 @@ const profile = {
 const howIWork = [
   {
     title: "Agentic product delivery",
-    text: "I direct coding agents (Claude Code, Antigravity, omp) through clear plans, tight feedback loops and reviewable diffs rather than hand-typing every line.",
+    text: "I work with coding agents (Claude Code, Antigravity, omp) using clear plans, tight feedback loops and reviewable diffs instead of hand-typing every line.",
   },
   {
     title: "Web & UX judgment",
-    text: "Agents speed up implementation, not taste. Architecture, data modeling, accessibility, edge cases and knowing what not to build still come from 17 years in production.",
+    text: "Seventeen years of production web work still guides the hard parts: architecture, data modeling, accessibility, UX details, and knowing what not to build.",
   },
   {
     title: "Browser-native & edge-first",
-    text: "Shipping end-to-end across Vue/Nuxt, Cloudflare Workers/D1/R2, WebMCP, Chrome Built-in AI, and custom fine-tuned models on Modal and Hugging Face when off-the-shelf APIs fall short.",
+    text: "Building across Vue/Nuxt, Cloudflare Workers (D1 and R2), WebMCP, Chrome Built-in AI, and custom fine-tuned models on Modal and Hugging Face when off-the-shelf APIs are not enough.",
   },
   {
     title: "Helping teams transition",
-    text: "Through Upcode and Coders.mu, I work with engineering leaders and teams moving past ad-hoc prompting toward repeatable, reviewable AI workflows.",
+    text: "Through Upcode and Coders.mu, I help engineering leaders and teams set up practical, reviewable AI workflows that fit their codebase.",
   },
 ];
 
