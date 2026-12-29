@@ -182,7 +182,7 @@ const stack = [
   },
   {
     title: "Models & ML",
-    tech: "Hugging Face, Modal, LoRA fine-tuning (FLUX.2), Ollama, MLX, Superwhisper",
+    tech: "Hugging Face, Modal, LoRA fine-tuning (FLUX.2), Ollama, MLX, TypeWhisper",
   },
   {
     title: "Web & UI",
