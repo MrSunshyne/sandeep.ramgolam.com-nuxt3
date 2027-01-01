@@ -1,24 +1,76 @@
 <script setup lang="ts">
+import { profile } from "@/data/experience";
+
 definePageMeta({
   layout: "home",
 });
 
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      name: profile.name,
+      alternateName: profile.handle,
+      url: profile.website,
+      email: `mailto:${profile.email}`,
+      jobTitle: "Software Engineer",
+      description: profile.summary,
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: "MU",
+      },
+      knowsAbout: [
+        "Agentic Engineering",
+        "WebMCP",
+        "Chrome Built-in AI",
+        "Web Technologies",
+        "Vue.js",
+        "Nuxt",
+        "TypeScript",
+        "Cloudflare Workers",
+        "UX Design",
+        "LoRA Fine-tuning",
+      ],
+      sameAs: [
+        profile.links.github,
+        profile.links.huggingface,
+        profile.links.linkedin,
+        profile.links.x,
+        profile.links.gde,
+      ],
+    },
+    {
+      "@type": "WebSite",
+      name: profile.name,
+      url: profile.website,
+      description: profile.summary,
+    },
+  ],
+};
+
 useHead({
-  title: "Sandeep Ramgolam | thoughts, experiments, experiences",
+  title: "Sandeep Ramgolam | Web, AI & products",
   meta: [
     {
       name: "description",
       content:
-        "Technologist, Mauritian, who loves front-end, UX design, Linux and nature. This is where I share my thoughts, experiments and experiences.",
+        "Engineer based in Mauritius, building for the web since 2009. Shipping products with AI agents, exploring browser-native AI, UX, Linux and nature.",
     },
     {
       property: "og:title",
-      content: "Sandeep Ramgolam | thoughts, experiments, experiences",
+      content: "Sandeep Ramgolam | Web, AI & products",
     },
     {
       property: "og:description",
       content:
-        "Technologist, Mauritian, who loves front-end, UX design, Linux and nature. This is where I share my thoughts, experiments and experiences.",
+        "Engineer based in Mauritius, building for the web since 2009. Shipping products with AI agents, exploring browser-native AI, UX, Linux and nature.",
+    },
+  ],
+  script: [
+    {
+      type: "application/ld+json",
+      innerHTML: JSON.stringify(personJsonLd),
     },
   ],
 });

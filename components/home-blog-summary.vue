@@ -208,8 +208,8 @@ const spin = (name: string) => {
         <p
           class="text-base md:text-lg leading-relaxed text-gray-600 dark:text-gray-400"
         >
-          When i'm not writing code, <br class="block md:hidden" />
-          I like to write about tech.
+          When I'm not building products, <br class="block md:hidden" />
+          I write about the web, AI, and what I'm learning.
         </p>
         <ul
           class="w-full min-w-0 py-4 md:py-6 text-left flex flex-col items-start divide-y divide-gray-900/10 dark:divide-white/10 md:divide-y-0 md:gap-4"

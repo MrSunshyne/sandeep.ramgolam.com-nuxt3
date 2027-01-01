@@ -8,8 +8,9 @@
 
     <div class="flex flex-col gap-4 max-w-prose leading-relaxed md:text-lg">
       <p class="text-left">
-        Technologist based in Mauritius, who loves front-end, UX design, Linux
-        and nature.
+        Engineer based in Mauritius, building for the web since 2009. These days
+        I use AI agents to ship products, explore browser-native AI, and still
+        care deeply about UX, Linux and nature.
         <br />This is where I share my
         <NuxtLink class="hand-drawn-underline" :to="{ path: '/blog' }"
           >thoughts</NuxtLink
@@ -116,7 +117,7 @@
         </span>
       </a>
       <a
-        href="https://developers.google.com/profile/u/112547642487044982413"
+        href="https://developers.google.com/profile/u/sandeepramgolam"
         target="_blank"
         rel="noopener"
         class="role-item hand-drawn-underline-group group flex items-center gap-3"

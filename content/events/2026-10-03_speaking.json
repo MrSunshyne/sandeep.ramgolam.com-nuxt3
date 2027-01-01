@@ -9,11 +9,15 @@
   "published": true,
   "topic": "Practical WebAI",
   "talk_title": "Practical WebAI",
-  "description": "",
+  "description": "Practical guide to browser-native AI and WebMCP at DevFest Mauritius 2026, featuring a live WebMCP dholl puri stand demo.",
   "links": [
     {
       "title": "Event Page",
       "url": "https://gdg.community.dev/events/details/google-gdg-mauritius-presents-devfest-mauritius-2026/cohost-gdg-mauritius/"
+    },
+    {
+      "title": "WebMCP Demos",
+      "url": "https://github.com/MrSunshyne/webmcp-demos"
     }
   ],
   "video": null,

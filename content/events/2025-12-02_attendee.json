@@ -8,8 +8,14 @@
     ],
     "published": true,
     "topic": "Use of Generative AI in Open Source",
-    "description": "",
-    "links": [],
+    "talk_title": "Use of Generative AI in Open Source",
+    "description": "Main-stage talk at BTrust DevDay on using generative AI and agentic coding practices responsibly in open-source projects.",
+    "links": [
+        {
+            "title": "Livestream Recording",
+            "url": "https://www.youtube.com/watch?v=bDxhY5p1yKQ"
+        }
+    ],
     "video": null,
     "photos": [
         {

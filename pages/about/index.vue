@@ -21,8 +21,7 @@
       <p
         class="text-base sm:text-lg text-gray-700 dark:text-gray-300 mb-8 sm:mb-12"
       >
-        Technologist, Mauritian, who loves programming, UX design, Linux, &amp;
-        nature.
+        {{ profile.headline }}
       </p>
       <div
         class="grid lg:grid-cols-[2fr_1fr] gap-8 sm:gap-12 lg:gap-16 mb-12 sm:mb-16"
@@ -31,14 +30,14 @@
           class="space-y-4 sm:space-y-5 text-base sm:text-lg leading-relaxed"
         >
           <p class="font-bold text-lg sm:text-xl">
-            Passionate front-end developer based in Mauritius.
+            Software engineer building web products and agentic workflows.
           </p>
           <p>
             <a
               class="underline print:no-underline hover:opacity-80 font-bold"
               target="_blank"
               rel="noopener"
-              href="https://developers.google.com/profile/u/sandeepramgolam"
+              :href="profile.links.gde"
               >Google Developer Expert in Web Technologies.</a
             >{{ " "
             }}<a
@@ -50,15 +49,46 @@
             >
           </p>
           <p>
-            In my free time I teach, contribute to open source and write on my
-            blog.
+            Over the past year my day-to-day shifted from writing code by hand
+            to working with AI agents to build and ship products. That includes
+            Cloudflare Workers, 3D maps, browser-native AI tools, and fine-tuned
+            models. Seventeen years of frontend, UX and architecture work helps
+            me review what they produce and keep things maintainable.
           </p>
           <p>
-            I keep up with the industry trends and help to level up my team
-            whenever necessary.
+            Through
+            <a
+              class="underline print:no-underline hover:opacity-80"
+              :href="profile.links.upcode"
+              target="_blank"
+              rel="noopener"
+              >Upcode</a
+            >, I help engineering leaders and teams transition to practical AI
+            workflows. Outside work, I co-organize
+            <a
+              class="underline print:no-underline hover:opacity-80"
+              :href="profile.links.codersmu"
+              target="_blank"
+              rel="noopener"
+              >Coders.mu</a
+            >, maintain open-source packages like
+            <a
+              class="underline print:no-underline hover:opacity-80"
+              href="https://github.com/MrSunshyne/vue-webmcp"
+              target="_blank"
+              rel="noopener"
+              >vue-webmcp</a
+            >, and write about what holds up in practice.
           </p>
-          <p>
-            Working in the web development sphere for a decade and counting.
+          <p
+            class="print:hidden text-sm sm:text-base text-gray-600 dark:text-gray-400"
+          >
+            Read more on how this shift happened:
+            <NuxtLink
+              to="/blog/a-year-without-writing-code"
+              class="underline hover:opacity-80 font-medium text-gray-900 dark:text-white"
+              >A year without writing code</NuxtLink
+            >.
           </p>
         </div>
 
@@ -67,29 +97,38 @@
             <span class="uppercase text-xs text-gray-600 dark:text-gray-300"
               >email: </span
             ><a
-              href="mailto:sandeep@ramgolam.com"
+              :href="`mailto:${profile.email}`"
               class="break-all hover:underline"
-              >sandeep@ramgolam.com</a
+              >{{ profile.email }}</a
             >
           </div>
           <div>
             <span class="uppercase text-xs text-gray-600 dark:text-gray-300"
               >website: </span
-            ><a
-              href="https://sandeep.ramgolam.com"
-              class="break-all hover:underline"
-              >https://sandeep.ramgolam.com</a
-            >
+            ><a :href="profile.website" class="break-all hover:underline">{{
+              profile.website
+            }}</a>
           </div>
           <div>
             <span class="uppercase text-xs text-gray-600 dark:text-gray-300"
               >github: </span
             ><a
-              href="https://github.com/MrSunshyne"
+              :href="profile.links.github"
               target="_blank"
               rel="noopener"
               class="break-all hover:underline"
-              >https://github.com/MrSunshyne</a
+              >{{ profile.links.github }}</a
+            >
+          </div>
+          <div>
+            <span class="uppercase text-xs text-gray-600 dark:text-gray-300"
+              >huggingface: </span
+            ><a
+              :href="profile.links.huggingface"
+              target="_blank"
+              rel="noopener"
+              class="break-all hover:underline"
+              >{{ profile.links.huggingface }}</a
             >
           </div>
           <div>
@@ -98,24 +137,43 @@
             >57083334
           </div>
           <div class="pt-2 text-gray-600 dark:text-gray-300">
-            Driver, Blogger &amp; Gamer
+            Linux, UX &amp; Nature
           </div>
         </div>
       </div>
     </div>
+
+    <section class="mb-12 sm:mb-16">
+      <h2 class="page-title">How I work</h2>
+      <p class="page-subtitle">What actually changed in how I build products</p>
+
+      <div class="mt-6 sm:mt-8 grid sm:grid-cols-2 gap-6 sm:gap-8">
+        <div v-for="item in howIWork" :key="item.title" class="space-y-1.5">
+          <h3 class="text-base sm:text-lg font-bold dark:text-white text-black">
+            {{ item.title }}
+          </h3>
+          <p
+            class="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed"
+          >
+            {{ item.text }}
+          </p>
+        </div>
+      </div>
+    </section>
+
     <section class="mb-12 sm:mb-16">
       <h2 class="page-title">My tech stack</h2>
-      <p class="page-subtitle">This is what I've been using lately</p>
+      <p class="page-subtitle">What I reach for daily</p>
 
       <div class="mt-6 sm:mt-8">
         <div class="space-y-5 sm:space-y-6">
           <div
             v-for="item in stack"
             :key="item.title"
-            class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0"
+            class="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-0"
           >
             <div
-              class="font-bold tracking-wide text-sm sm:text-base text-gray-600 dark:text-gray-400 sm:pr-6 sm:w-44"
+              class="font-bold tracking-wide text-sm sm:text-base text-gray-600 dark:text-gray-400 sm:pr-6 sm:w-44 flex-shrink-0"
             >
               {{ item.title }}
             </div>
@@ -140,36 +198,44 @@
           <div
             v-for="(job, index) in employment"
             :key="job.job_title + index"
-            class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0"
+            class="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-0"
           >
             <div
               class="font-bold tracking-wide text-sm sm:text-base text-gray-600 dark:text-gray-400 sm:pr-6 sm:w-64 flex-shrink-0"
             >
               {{ job.date_start }} - {{ job.date_end }}
             </div>
-            <div
-              class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3"
-            >
-              <component
-                :is="job.company_website ? 'a' : 'div'"
-                :href="job.company_website || undefined"
-                :target="job.company_website ? '_blank' : undefined"
-                :rel="job.company_website ? 'noopener' : undefined"
-                class="text-lg sm:text-xl lg:text-2xl font-bold dark:text-white text-black"
-                :class="job.company_website ? 'hover:underline' : ''"
-              >
-                {{ job.company }}
-                <Icon
-                  v-if="job.company_website"
-                  name="solar:link-bold"
-                  class="ml-1 text-base sm:text-lg"
-                />
-              </component>
+            <div class="min-w-0 flex-1">
               <div
-                class="text-base sm:text-lg lg:text-xl text-gray-600 dark:text-gray-400"
+                class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3"
               >
-                // {{ job.job_title }}
+                <component
+                  :is="job.company_website ? 'a' : 'div'"
+                  :href="job.company_website || undefined"
+                  :target="job.company_website ? '_blank' : undefined"
+                  :rel="job.company_website ? 'noopener' : undefined"
+                  class="text-lg sm:text-xl lg:text-2xl font-bold dark:text-white text-black"
+                  :class="job.company_website ? 'hover:underline' : ''"
+                >
+                  {{ job.company }}
+                  <Icon
+                    v-if="job.company_website"
+                    name="solar:link-bold"
+                    class="ml-1 text-base sm:text-lg print:hidden"
+                  />
+                </component>
+                <div
+                  class="text-base sm:text-lg lg:text-xl text-gray-600 dark:text-gray-400"
+                >
+                  // {{ job.job_title }}
+                </div>
               </div>
+              <p
+                v-if="job.text"
+                class="mt-1 text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed"
+              >
+                {{ job.text }}
+              </p>
             </div>
           </div>
         </div>
@@ -281,7 +347,13 @@
 </template>
 
 <script setup lang="ts">
-import { employment, education, stack } from "@/data/experience";
+import {
+  profile,
+  howIWork,
+  employment,
+  education,
+  stack,
+} from "@/data/experience";
 import { projects } from "@/data/projects/";
 
 const projectGroups = [
@@ -299,29 +371,24 @@ function print() {
   window.print();
 }
 
+const description =
+  "Background, workflow, stack, career and projects of Sandeep Ramgolam, a software engineer in Mauritius building web products with AI agents.";
+
 useHead({
-  title: "Sandeep Ramgolam",
+  title: "About | Sandeep Ramgolam",
   meta: [
     {
-      hid: "description",
       name: "description",
-      content: "A summary my professional contribution to the tech world",
+      content: description,
     },
-    { hid: "og:type", property: "og:type", content: "page" },
+    { property: "og:type", content: "profile" },
     {
-      hid: "og:title",
       property: "og:title",
-      content: "Work & Projects | Sandeep Ramgolam",
+      content: "About | Sandeep Ramgolam",
     },
     {
-      hid: "og:description",
       property: "og:description",
-      content: "A summary my professional contribution to the tech world",
-    },
-
-    {
-      hid: "og:url",
-      property: "og:url",
+      content: description,
     },
   ],
 });

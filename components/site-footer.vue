@@ -24,6 +24,9 @@ const year = new Date().getFullYear();
         <li>
           <NuxtLink to="/subscribe/">Subscribe</NuxtLink>
         </li>
+        <li>
+          <a href="/llms.txt">llms.txt</a>
+        </li>
       </ul>
       <div class="ml-4 pl-4 border-l border-gray-300 dark:border-slate-600">
         <ClientOnly>

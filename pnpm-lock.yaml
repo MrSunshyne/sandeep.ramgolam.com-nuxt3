@@ -29,6 +29,9 @@ importers:
       nuxt-mcp-dev:
         specifier: ^0.3.2
         version: 0.3.2(6zxhhhy5ylycxsvvmlkjkcicka)
+      vue-webmcp:
+        specifier: ^0.3.3
+        version: 0.3.3(vue@3.5.46(typescript@5.9.3))
     devDependencies:
       '@css-inline/css-inline':
         specifier: ^0.20.2
@@ -6468,6 +6471,11 @@ packages:
       vite:
         optional: true
 
+  vue-webmcp@0.3.3:
+    resolution: {integrity: sha512-PJXkPOIUzjbE8B8KuNVq3Go9S/OGYwa7G2CR/LguYEBQDlnad1BvpqaKIflaMdRCp0c8IMmN6E4m3AJdoqYtCA==}
+    peerDependencies:
+      vue: '>=3.3.0'
+
   vue@3.5.46:
     resolution: {integrity: sha512-0kW5CgfjMPBqmH158049SaE1muufp+K/ZyrwvSEwrwYky6QB7zL2y8kXfruneKb9O12eh0xAJL6CVSpzb9o0Kg==}
     peerDependencies:
@@ -6487,6 +6495,9 @@ packages:
 
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
+
+  webmcp-types@0.1.11:
+    resolution: {integrity: sha512-eMbboj2UcDVEJ0bdLsKJNRnvcVrAzesVnK5A4R+b9zbPiM6kuGPXQNTWlMlWq1FWr0L2BWZ3iA6e8fr3TN7gVw==}
 
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
@@ -14231,6 +14242,11 @@ snapshots:
       - unloader
       - webpack
 
+  vue-webmcp@0.3.3(vue@3.5.46(typescript@5.9.3)):
+    dependencies:
+      vue: 3.5.46(typescript@5.9.3)
+      webmcp-types: 0.1.11
+
   vue@3.5.46(typescript@5.9.3):
     dependencies:
       '@vue/compiler-dom': 3.5.46
@@ -14248,6 +14264,8 @@ snapshots:
   web-worker@1.5.0: {}
 
   webidl-conversions@3.0.1: {}
+
+  webmcp-types@0.1.11: {}
 
   webpack-virtual-modules@0.6.2: {}
 

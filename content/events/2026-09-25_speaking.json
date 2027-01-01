@@ -9,7 +9,16 @@
   "published": true,
   "topic": "Tasks APIs & WebMCP",
   "talk_title": "Tasks APIs & WebMCP",
-  "description": "",
-  "links": [],
+  "description": "Demoed Chrome's on-device Task APIs alongside WebMCP for exposing structured browser tools to AI agents.",
+  "links": [
+    {
+      "title": "WebMCP Post",
+      "url": "/blog/webmcp-in-the-browser"
+    },
+    {
+      "title": "Task APIs Post",
+      "url": "/blog/chrome-task-apis"
+    }
+  ],
   "video": null
 }
